@@ -1,6 +1,6 @@
 # Decisions
 
-**Time.** About 2 hours of focused work on 30 December 2026, between 10:39 and 14:46 (Jakarta).
+**Time.** About 2 hours of focused work on 30 December 2026. The start and stop time of each step is in [docs/PROCESS.md](docs/PROCESS.md).
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 

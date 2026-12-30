@@ -1,6 +1,6 @@
 # How it was built
 
-About 2 hours of focused work on 30 December 2026, between 10:39 and 14:46 (Jakarta). Times come from the commit history and the AI session log.
+The steps below add up to about 2 hours of focused work on 30 December 2026. Times are in Jakarta time and come from the commit history and the AI session log.
 
 ## Step by step
 
