@@ -8,8 +8,8 @@ import {
   lastDatedFacts,
   roomLabel,
 } from './flags.js';
-import { type Priority, type PriorityDecision, decidePriority } from './priority.js';
-import { type Progress, type State, progressOf } from './progress.js';
+import { PRIORITIES, type Priority, type PriorityDecision, decidePriority } from './priority.js';
+import { type Progress, STATES, type State, progressOf } from './progress.js';
 import {
   type Track,
   type UnfinishedStay,
@@ -46,9 +46,6 @@ interface Thread {
   progress: Progress;
   tracks: Track[];
 }
-
-const PRIORITY_ORDER: Priority[] = ['act', 'pending', 'fyi'];
-const STATE_ORDER: State[] = ['new_tonight', 'newly_resolved', 'still_open', 'resolved_earlier'];
 
 const unique = <T>(values: T[]) => [...new Set(values)];
 
@@ -121,8 +118,8 @@ function toHistory(facts: Fact[]): HistoryLine[] {
 
 function compareItems(a: DecidedItem, b: DecidedItem): number {
   return (
-    PRIORITY_ORDER.indexOf(a.item.priority) - PRIORITY_ORDER.indexOf(b.item.priority) ||
-    STATE_ORDER.indexOf(a.item.state) - STATE_ORDER.indexOf(b.item.state) ||
+    PRIORITIES.indexOf(a.item.priority) - PRIORITIES.indexOf(b.item.priority) ||
+    STATES.indexOf(a.item.state) - STATES.indexOf(b.item.state) ||
     a.openedOn.localeCompare(b.openedOn) ||
     a.item.id.localeCompare(b.item.id)
   );

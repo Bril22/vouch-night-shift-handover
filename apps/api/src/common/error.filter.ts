@@ -4,17 +4,16 @@ import {
   type ExceptionFilter,
   HttpException,
   Logger,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { ConflictingEventError } from '../handover/domain/entries.js';
 import { GenerationFailedError } from '../handover/interpreter/night-reader.js';
+import type { FailureDetailDto } from './failure.dto.js';
 import type { RequestWithId } from './request-id.middleware.js';
 
-export interface Failure {
+export interface Failure extends FailureDetailDto {
   status: number;
-  code: string;
-  message: string;
-  details?: string[];
 }
 
 export function toFailure(error: unknown): Failure {
@@ -27,6 +26,9 @@ export function toFailure(error: unknown): Failure {
   }
   if (error instanceof ConflictingEventError) {
     return { status: 400, code: 'INVALID_INPUT', message: error.message };
+  }
+  if (error instanceof ServiceUnavailableException) {
+    return { status: 503, code: 'NOT_READY', message: error.message };
   }
   if (error instanceof HttpException && error.getStatus() < 500) {
     const status = error.getStatus();

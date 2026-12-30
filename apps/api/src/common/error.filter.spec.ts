@@ -1,11 +1,13 @@
 import {
+  type ArgumentsHost,
   BadRequestException,
   InternalServerErrorException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConflictingEventError } from '../handover/domain/entries.js';
 import { GenerationFailedError } from '../handover/interpreter/night-reader.js';
-import { describeReason, toFailure } from './error.filter.js';
+import { ErrorFilter, describeReason, toFailure } from './error.filter.js';
 
 describe('toFailure', () => {
   it('never lets a generation failure look like a quiet night', () => {
@@ -26,6 +28,14 @@ describe('toFailure', () => {
     expect(toFailure(new NotFoundException())).toMatchObject({ status: 404 });
   });
 
+  it('says when the service is not ready', () => {
+    expect(toFailure(new ServiceUnavailableException('No credentials.'))).toEqual({
+      status: 503,
+      code: 'NOT_READY',
+      message: 'No credentials.',
+    });
+  });
+
   it('hides internal details', () => {
     for (const error of [new Error('key sk-123'), new InternalServerErrorException('sk-123')]) {
       expect(toFailure(error)).toEqual({
@@ -43,5 +53,25 @@ describe('describeReason', () => {
     expect(describeReason(parseError)).toBe('BadRequestException');
     expect(describeReason(new Error('boom'))).toBe('boom');
     expect(describeReason('boom')).toBe('unknown');
+  });
+});
+
+describe('ErrorFilter', () => {
+  it('answers with the request ID and the failure', () => {
+    const json = vi.fn();
+    const status = vi.fn(() => ({ json }));
+    const host = {
+      switchToHttp: () => ({
+        getRequest: () => ({ id: 'request-1' }),
+        getResponse: () => ({ status }),
+      }),
+    } as unknown as ArgumentsHost;
+
+    new ErrorFilter().catch(new GenerationFailedError('model timed out'), host);
+    expect(status).toHaveBeenCalledWith(502);
+    expect(json).toHaveBeenCalledWith({
+      requestId: 'request-1',
+      error: expect.objectContaining({ code: 'GENERATION_FAILED' }),
+    });
   });
 });

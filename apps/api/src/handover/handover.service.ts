@@ -1,35 +1,13 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { formatDay } from '../common/calendar.js';
 import { collectEntries, groupByNight } from './domain/entries.js';
-import type { Entry, OmittedEntry } from './domain/entry.js';
+import type { Entry } from './domain/entry.js';
 import { type GroundedNight, groundNight } from './domain/grounding.js';
 import { type DecidedItem, type HandoverItem, buildItems } from './domain/items.js';
 import { type NightGap, formatLocalTime, missingNights } from './domain/shift.js';
 import type { HandoverRequestDto } from './dto/handover-request.dto.js';
+import type { HandoverDto, SourceDto } from './dto/handover-response.dto.js';
 import { NightReader } from './interpreter/night-reader.js';
-
-export interface Source {
-  text: string;
-  heading: string | null;
-  kind: Entry['kind'];
-  morning: string | null;
-  timestamp: string | null;
-  localTime: string | null;
-  type: string | null;
-  room: string | null;
-  guest: string | null;
-  status: string | null;
-}
-
-export interface Handover {
-  requestId: string;
-  hotel: { id: string; name: string };
-  morningDate: string;
-  items: HandoverItem[];
-  sources: Record<string, Source>;
-  warnings: string[];
-  omitted: OmittedEntry[];
-}
 
 @Injectable()
 export class HandoverService {
@@ -37,7 +15,7 @@ export class HandoverService {
 
   constructor(private readonly reader: NightReader) {}
 
-  async generate(request: HandoverRequestDto, requestId: string): Promise<Handover> {
+  async generate(request: HandoverRequestDto, requestId: string): Promise<HandoverDto> {
     const { hotel, morningDate } = request;
     const context = { requestId, hotelId: hotel.id, morningDate };
     const { entries, omitted, warnings } = collectEntries(request);
@@ -128,7 +106,7 @@ export function citedSources(
   items: HandoverItem[],
   entries: Entry[],
   offset: string,
-): Record<string, Source> {
+): Record<string, SourceDto> {
   const cited = new Set(items.flatMap(({ refs }) => refs));
   return Object.fromEntries(
     entries

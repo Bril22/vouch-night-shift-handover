@@ -2,7 +2,8 @@ import type { Topic } from './fact.js';
 import type { Progress } from './progress.js';
 import { isInstruction } from './track.js';
 
-export type Priority = 'act' | 'pending' | 'fyi';
+export const PRIORITIES = ['act', 'pending', 'fyi'] as const;
+export type Priority = (typeof PRIORITIES)[number];
 
 export interface PriorityDecision {
   priority: Priority;

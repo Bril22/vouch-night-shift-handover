@@ -1,9 +1,7 @@
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Test } from '@nestjs/testing';
 import request from 'supertest';
-import { AppModule } from '../src/app.module.js';
-import { setupApp } from '../src/app.setup.js';
-import { GenerationFailedError, NightReader } from '../src/handover/interpreter/night-reader.js';
+import { GenerationFailedError } from '../src/handover/interpreter/night-reader.js';
+import { startApp } from './app.js';
 import { SampleReader } from './sample-reader.js';
 import { sampleRequest } from './sample.js';
 
@@ -12,16 +10,7 @@ describe('POST /handover', () => {
   const reader = new SampleReader();
 
   beforeAll(async () => {
-    const module = await Test.createTestingModule({ imports: [AppModule] })
-      .overrideProvider(NightReader)
-      .useValue(reader)
-      .compile();
-    app = module.createNestApplication<NestExpressApplication>({
-      bodyParser: false,
-      logger: false,
-    });
-    setupApp(app, 'http://localhost:3000');
-    await app.init();
+    app = await startApp(reader);
   });
 
   afterEach(() => vi.restoreAllMocks());

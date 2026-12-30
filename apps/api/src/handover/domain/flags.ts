@@ -1,23 +1,25 @@
 import { formatDay } from '../../common/calendar.js';
 import { resolveDates } from './dates.js';
-import type { Fact, Gap, Topic } from './fact.js';
+import { type Fact, GAPS, type Gap, type Topic } from './fact.js';
 import type { Progress } from './progress.js';
 import { shiftEnd } from './shift.js';
 import { type Track, type UnfinishedStay, contradictsStatus, isClosedStatus } from './track.js';
 
-export type FlagCode =
-  | Gap
-  | 'missing_room'
-  | 'assumed_fix'
-  | 'ambiguous_date'
-  | 'date_passed'
-  | 'deadline_passed'
-  | 'reopened'
-  | 'status_mismatch'
-  | 'maybe_finished'
-  | 'room_in_use'
-  | 'original_text'
-  | 'undated';
+export const FLAG_CODES = [
+  ...GAPS,
+  'missing_room',
+  'assumed_fix',
+  'ambiguous_date',
+  'date_passed',
+  'deadline_passed',
+  'reopened',
+  'status_mismatch',
+  'maybe_finished',
+  'room_in_use',
+  'original_text',
+  'undated',
+] as const;
+export type FlagCode = (typeof FLAG_CODES)[number];
 
 export interface Flag {
   code: FlagCode;

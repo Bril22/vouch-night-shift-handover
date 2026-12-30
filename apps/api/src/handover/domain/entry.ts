@@ -14,8 +14,14 @@ export interface Entry {
   isDated: boolean;
 }
 
-export type OmitReason =
-  'after_cutoff' | 'duplicate' | 'introduction' | 'nothing_to_report' | 'closed_on_earlier_night';
+export const OMIT_REASONS = [
+  'after_cutoff',
+  'duplicate',
+  'introduction',
+  'nothing_to_report',
+  'closed_on_earlier_night',
+] as const;
+export type OmitReason = (typeof OMIT_REASONS)[number];
 
 export interface OmittedEntry {
   sourceId: string;

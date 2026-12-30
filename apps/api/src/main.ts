@@ -9,7 +9,7 @@ async function bootstrap() {
     bodyParser: false,
     logger: new ConsoleLogger({ json: true }),
   });
-  setupApp(app, process.env.WEB_ORIGIN);
+  setupApp(app, { webOrigin: process.env.WEB_ORIGIN, proxies: process.env.VERCEL ? 1 : 0 });
   await app.listen(process.env.PORT ?? 4000);
 }
 await bootstrap();

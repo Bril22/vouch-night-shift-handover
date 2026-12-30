@@ -2,7 +2,8 @@ import type { Fact, Topic } from './fact.js';
 import { type Track, hasOtherGuest, signalOf } from './track.js';
 import { shareSubject } from './words.js';
 
-export type State = 'still_open' | 'newly_resolved' | 'new_tonight' | 'resolved_earlier';
+export const STATES = ['new_tonight', 'newly_resolved', 'still_open', 'resolved_earlier'] as const;
+export type State = (typeof STATES)[number];
 
 export interface Progress {
   state: State;
