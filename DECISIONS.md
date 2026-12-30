@@ -1,6 +1,6 @@
 # Decisions
 
-**Time.** 30 December 2026, from 10:39 (Jakarta). The first complete version was ready at 14:21, after 1 h 50 min of work and 1 h 52 min of waiting and breaks. Another 17 minutes, until 14:46, went into a clearer page layout and a check of these documents. That makes 2 h 7 min of work, without the deployment. Every step, with its commits and tools, is in [docs/PROCESS.md](docs/PROCESS.md).
+**Time.** About 2 hours of focused work on 30 December 2026, between 10:39 and 14:46 (Jakarta).
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 
