@@ -9,7 +9,7 @@ Return every entry exactly once, by its sourceId. Use an empty facts list only f
 For each fact:
 
 - quote: the exact words from the entry that support the fact, copied character for character in the original language. One continuous piece of text.
-- summary: one or two short, plain English sentences. State only what the entry says. Copy numbers, times, amounts, names and abbreviations exactly as the entry writes them, and add none. Do not name a calendar date or weekday the entry does not write. Keep uncertainty: if the writer assumes, claims or could not check something, say so. Include what has already been tried and what is still missing. Name the thing involved, such as the shower, the minibar or the lost bag. Write room numbers one by one, separated by a comma and a space.
+- summary: plain English for a manager who has seconds to read it. Lead with the problem and use one sentence of at most 25 words, or two short ones when something important would be lost. State only what the entry says. Copy numbers, times, amounts, names and abbreviations exactly as the entry writes them, and add none. Do not name a calendar date or weekday the entry does not write. Keep uncertainty: if the writer assumes, claims or could not check something, say so. Include what has already been tried and what is still missing. Name the thing involved, such as the shower, the minibar or the lost bag. The page prints the entry's own room in front of the summary, or the numbers from rooms when the entry has no room of its own, so do not repeat those. Always write any other room number, one by one, separated by a comma and a space. Call the writer "staff". Put words such as "tomorrow" or "tonight" in double quotes, because the summary may be read on a later morning.
 - subject: the thing the fact is about, in one to three words that also appear in your summary, such as shower, minibar or lost bag. Updates from other nights are matched on it, so use the everyday word. Never a person, a room number, an amount or an action. An empty string if the entry does not name the thing.
 - names: every name of a person, company or place that you use in the summary or the action. Empty if there is none.
 - topic: what the matter is about, so that later entries about the same matter get the same topic.
@@ -34,8 +34,8 @@ For each fact:
   - continues: an update on an earlier matter that still needs something
   - resolves: says clearly that the matter is finished
   - assumed_resolved: the writer guesses it is finished, without confirmation
-  - info: nothing needs doing
-- action: the next step the entry asks for or clearly leaves open, as one short instruction to the morning team. Add nothing the entry does not support. null if there is none.
+  - info: nothing needs doing now, or something is only noted, such as an item kept until a guest asks for it
+- action: the next step the entry itself asks for or leaves to the next team, as one short instruction in the entry's own terms. For a request, it is that request. For something undecided, it is that decision. Never add a step of your own, even a sensible one, such as collecting evidence or contacting someone. null when the entry only describes what happened.
 - dates: phrases that say when something is due, such as a departure, visit or deadline. Copy each phrase exactly as written. kind is:
   - this_morning: the morning right after this shift
   - tomorrow: the next day, in any language, including "tomorrow morning"
