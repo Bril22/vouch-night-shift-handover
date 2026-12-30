@@ -45,6 +45,14 @@ describe('ClaudeNightReader', () => {
 });
 
 describe('describeFailure', () => {
+  it('names missing credentials', async () => {
+    const client = new Anthropic({ apiKey: null, authToken: null, baseURL: 'http://localhost:9' });
+    const reader = new ClaudeNightReader(client, { model: 'claude-opus-5-6', effort: 'medium' });
+    await expect(reader.read([makeEntry()])).rejects.toMatchObject({
+      reason: 'model credentials are missing',
+    });
+  });
+
   it('names the cause without repeating the provider message', () => {
     const overloaded = new Anthropic.APIError(529, undefined, 'secret detail', new Headers());
     expect(describeFailure(overloaded)).toBe('model returned status 529');

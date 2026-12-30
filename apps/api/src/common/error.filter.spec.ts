@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConflictingEventError } from '../handover/domain/entries.js';
 import { GenerationFailedError } from '../handover/interpreter/night-reader.js';
-import { toFailure } from './error.filter.js';
+import { describeReason, toFailure } from './error.filter.js';
 
 describe('toFailure', () => {
   it('never lets a generation failure look like a quiet night', () => {
@@ -34,5 +34,14 @@ describe('toFailure', () => {
         message: 'Something went wrong. Try again.',
       });
     }
+  });
+});
+
+describe('describeReason', () => {
+  it('keeps pieces of the request body out of the logs', () => {
+    const parseError = new BadRequestException('Unexpected token, "Mr Osei..." is not valid JSON');
+    expect(describeReason(parseError)).toBe('BadRequestException');
+    expect(describeReason(new Error('boom'))).toBe('boom');
+    expect(describeReason('boom')).toBe('unknown');
   });
 });

@@ -42,6 +42,11 @@ export function toFailure(error: unknown): Failure {
   return { status: 500, code: 'INTERNAL_ERROR', message: 'Something went wrong. Try again.' };
 }
 
+export function describeReason(error: unknown): string {
+  if (error instanceof HttpException) return error.name;
+  return error instanceof Error ? error.message : 'unknown';
+}
+
 @Catch()
 export class ErrorFilter implements ExceptionFilter {
   private readonly logger = new Logger(ErrorFilter.name);
@@ -62,7 +67,7 @@ export class ErrorFilter implements ExceptionFilter {
       morningDate,
       status,
       code: failure.code,
-      reason: error instanceof Error ? error.message : 'unknown',
+      reason: describeReason(error),
       details: failure.details,
     });
     http.getResponse<Response>().status(status).json({ requestId, error: failure });

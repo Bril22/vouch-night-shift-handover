@@ -71,5 +71,8 @@ export function describeFailure(error: unknown): string {
   if (error instanceof Anthropic.APIConnectionTimeoutError) return 'model timed out';
   if (error instanceof Anthropic.APIConnectionError) return 'model could not be reached';
   if (error instanceof Anthropic.APIError) return `model returned status ${error.status}`;
+  if (error instanceof Error && /authentication/i.test(error.message)) {
+    return 'model credentials are missing';
+  }
   return 'model output was not valid';
 }
