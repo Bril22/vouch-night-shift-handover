@@ -1,7 +1,6 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ApiOkResponse, ApiOperation, ApiProperty, ApiTags } from '@nestjs/swagger';
-import { SkipThrottle } from '@nestjs/throttler';
 import { ApiFailure } from '../docs/api-failure.decorator.js';
 
 export class HealthDto {
@@ -10,7 +9,6 @@ export class HealthDto {
 }
 
 @ApiTags('Health')
-@SkipThrottle()
 @Controller('health')
 export class HealthController {
   constructor(private readonly config: ConfigService) {}

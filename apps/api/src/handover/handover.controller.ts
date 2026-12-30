@@ -1,6 +1,5 @@
 import { Body, Controller, HttpCode, Post, Req } from '@nestjs/common';
 import { ApiOkResponse, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { Throttle } from '@nestjs/throttler';
 import type { RequestWithId } from '../common/request-id.middleware.js';
 import { ApiFailure } from '../docs/api-failure.decorator.js';
 import { HandoverRequestDto } from './dto/handover-request.dto.js';
@@ -14,7 +13,6 @@ export class HandoverController {
 
   @Post()
   @HttpCode(200)
-  @Throttle({ default: { ttl: 60_000, limit: 10 } })
   @ApiOperation({ summary: 'Generate the handover for one morning' })
   @ApiOkResponse({ type: HandoverDto })
   @ApiFailure(400, 'Malformed JSON, an invalid date or a wrong field type')

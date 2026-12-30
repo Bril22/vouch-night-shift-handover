@@ -93,6 +93,9 @@ describe('Rate limit', () => {
       statuses.push((await request(server).post('/handover').send({})).status);
     }
     expect(statuses).toEqual([...Array<number>(10).fill(400), 429]);
+    const stopped = await request(server).post('/handover').set('origin', ORIGIN).send({});
+    expect(stopped.body.error.code).toBe('REQUEST_REJECTED');
+    expect(stopped.headers['access-control-allow-origin']).toBe(ORIGIN);
     expect((await request(server).get('/health')).status).not.toBe(429);
     await app.close();
   });

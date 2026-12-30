@@ -29,7 +29,7 @@ The first complete version, up to 14:21, took just under 2 hours of focused work
 | Project skills (`.claude/skills`) | The same rules for every change: grounding, backend, page, QA, review, debugging | No change without a test                                                            |
 | Independent reviewer sessions     | A separate session that did not write the code tries to break it                 | 36 problems in four rounds, such as a fixed TV remote closing an overflowing toilet |
 | Claude API (Opus 5.6)             | Reads and translates the notes in the product itself                             | Both mornings match the expected table                                              |
-| Vitest, Testing Library           | 366 tests. They never call the model                                             | Every rule for state, priority and flags                                            |
+| Vitest, Testing Library           | 369 tests. They never call the model                                             | Every rule for state, priority and flags                                            |
 | Playwright with Chrome            | 10 checks of the page, with screenshots in [qa](../qa/README.md)                 | Loading, evidence, retry, HTML as text, phone width                                 |
 | Swagger                           | The contract at `/doc`, compared with a real response in a test                  | The contract cannot drift from the code                                             |
 | Vercel CLI, local build only      | Building and starting the deployment bundle before deploying                     | Two imports that failed to compile, and a docs page without its files               |

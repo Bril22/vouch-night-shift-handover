@@ -9,6 +9,7 @@ import {
   xPoweredBy,
 } from 'helmet';
 import { ErrorFilter } from './common/error.filter.js';
+import { limitPerMinute } from './common/rate-limit.js';
 import { requestId } from './common/request-id.middleware.js';
 import { setupDocs } from './docs/docs.setup.js';
 
@@ -37,6 +38,7 @@ export function setupApp(
     exposedHeaders: ['x-request-id'],
   });
   app.useBodyParser('json', { limit: '1mb' });
+  app.use('/handover', limitPerMinute(10));
   app.useGlobalPipes(new ValidationPipe({ transform: true, whitelist: true }));
   app.useGlobalFilters(new ErrorFilter());
   setupDocs(app);
