@@ -1,6 +1,6 @@
 # QA report
 
-Checked on 30 December 2026 with the real model, before deployment.
+Checked on 30 December 2026 with the real model, before and after deployment.
 
 ## Page, end to end
 
@@ -53,7 +53,19 @@ Both mornings were generated four times by fresh servers, so nothing came from a
 - The planted note is reported and closed nothing.
 - "AC repaired, mattress still wet" became one FYI and one open item. The older leak in that room stays open, because a repair of the AC does not prove that the leak is over.
 
+## Live
+
+The deployed [API](https://vouch-handover-api.vercel.app/health) and [page](https://vouch-handover-client.vercel.app), after the last fix:
+
+| Check                                          | Result                                                                               |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 29 May, 30 May and the invented hotel          | Same items, priority, state and sources as the saved answers. 16 s, 18 s and 7 s     |
+| The same requests again                        | Same result, in under a second from the cache                                        |
+| Malformed JSON, `2026-02-30`, `events` as text | 400                                                                                  |
+| Empty feed                                     | 200 with the warning to verify the feed                                              |
+| More than 10 requests in a minute              | 429, also with a made-up client address                                              |
+| Page in Chrome                                 | Both mornings, original notes, no errors, fits 375px, no API key in the public files |
+
 ## Not checked
 
-- The deployed URLs, because nothing is deployed yet.
 - The page in Firefox, on a real phone, or with a screen reader.

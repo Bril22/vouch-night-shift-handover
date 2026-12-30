@@ -8,6 +8,7 @@
 
 - `POST /handover` (NestJS): events and free text in, an action-first handover out, with the original text behind every item.
 - A page (Next.js) with a tab for Act now, Pending, FYI and Not shown. It opens on Act now, which no filter can hide. Original notes open in a modal. Loading, failure and retry are visible.
+- Both are live on Vercel. The addresses and a sample `curl` are in [README.md](README.md).
 - `GET /health` for monitoring, and the API contract at `/doc`. A test compares the contract with a real response.
 - One JSON log line per step: which hotel, which night, which entries, which rule decided each item, and why a statement was rejected.
 - Input checks, security headers, a 1 MB body limit, and 10 handovers a minute per client.
@@ -85,5 +86,4 @@ Details, screenshots and a run on an invented hotel are in [qa/README.md](qa/REA
 
 ## Unfinished
 
-- Not deployed yet. A local Vercel build found two imports that would have stopped the deployment and a docs page without its files. Both are fixed, and the built bundle was started and tested on this machine.
 - A handover takes 15 to 35 seconds the first time a night is read. Hours 3 to 6 move that to a schedule.
