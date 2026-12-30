@@ -6,8 +6,8 @@ Turns a hotel's night logs into a short handover for the morning manager. The fu
 
 ## Layout
 
-- `apps/api`: NestJS API, `POST /handover`
-- `apps/web`: Next.js page for the manager
+- `apps/api`: NestJS API. `POST /handover`, `GET /health`, contract at `/doc` and `/doc/openapi.json`
+- `apps/web`: Next.js page for the manager, React Query for loading
 - `data`: sample input from the brief. Never edit it.
 - `docs`: brief, plan and test scenarios
 

@@ -26,6 +26,8 @@ jq -n --slurpfile feed data/events.json --rawfile prose data/night-logs.md \
   curl -s -X POST http://localhost:4000/handover -H 'content-type: application/json' -d @-
 ```
 
+The full contract is at `/doc` on the running API, and as JSON at `/doc/openapi.json`. `GET /health` answers 503 when the API key is missing.
+
 ## Debug a bad handover
 
 The API logs one JSON object per line, and the response carries the same `requestId`.

@@ -1,0 +1,75 @@
+# Decisions
+
+**Time.** Started 30 December 2026 at 10:39 (Jakarta). The finish time and the unfinished work are at the end.
+
+**The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
+
+## Built
+
+- `POST /handover` (NestJS): events and free text in, an action-first handover out, with the original text behind every item.
+- A page (Next.js) to choose a morning, see what to act on, filter the rest, and open the original notes. Loading, failure and retry are visible.
+- `GET /health` for monitoring, and the API contract at `/doc`. A test compares the contract with a real response.
+- One JSON log line per step: which hotel, which night, which entries, which rule decided each item, and why a statement was rejected.
+- Input checks, security headers, a 1 MB body limit, and 10 handovers a minute per client.
+
+## Skipped on purpose
+
+- **Database and login.** The caller sends the full history, so nothing needs storing yet. The endpoint is open so it can be tested with `curl`. A spend limit on the API key is the real cost cap.
+- **Closing or editing items in the page.** The brief asks for a handover, not a task tool.
+- **A second model that reviews the first.** It costs more and can be wrong in the same way. Code checks are repeatable.
+
+## Reconciliation across nights
+
+- A night is named after the morning it ends, 07:00 at the hotel included. File order is ignored and later entries are excluded.
+- Entries about the same topic and room form one thread. State is kept per room, so submitting one passport cannot close the other three.
+- One room can hold several open matters. A closing entry only closes the matter it is about. If that is unclear, the item stays open with a flag.
+- "I assume it is fixed" does not close anything. Neither does a note about another guest, or a "resolved" status whose own text says otherwise.
+- A settled matter that comes back is new tonight and flagged as reopened. The 312 no-show charge is the example.
+- An entry without a room is never linked by guesswork.
+
+## Grounding
+
+- Every fact needs an exact quote from its entry. Every number, room and name in the summary and the next step must exist there too. If a check fails, the manager sees the original text and a warning.
+- The model never picks state, priority or flag wording.
+- Gaps are flagged, not filled: no evidence, no approval, unverified claim, missing room, a date with two readings, a passed deadline, a status that contradicts the text.
+- Nothing disappears silently. Entries that are not shown are listed with a reason. A night read as empty gives a warning. A failed model call is a 502, never an empty handover.
+- Log text is data. A note aimed at the tool (`evt_0026`) becomes its own item and cannot close, change or outrank another one.
+
+**What code cannot check:** whether an English sentence means the same as the Chinese one. The original is one click away.
+
+## Where AI helped
+
+Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: a second session that had not written the code was asked to break it, and found 12 problems.
+
+**One claim that was checked.** The first version assumed that one topic in one room is one problem.
+
+- **Checked against:** two faults in room 501, a toilet overflowing at 01:00 and a TV remote missing at 02:00.
+- **Command:** `pnpm --filter api exec vitest run src/handover/domain/items.spec.ts -t "two"`
+- **Result:** at commit `8647909` the handover only said "The TV remote is missing". The toilet was hidden inside the notes.
+- **Corrected in:** `2ed639e`. Both problems are now shown.
+
+## Limits on unseen input
+
+- Free text needs a night heading with a date. Text without one is shown with this morning and marked.
+- Two matters are matched by topic, room and a shared word. Different words for the same thing leave the item open with a flag, so it fails toward showing too much.
+- An event without a status, or one event ID used for two different entries, rejects the request with a clear 400.
+- Instructions hidden in a note are isolated when the model marks them. If it misses one, the quote, number and room checks still apply.
+- The cache and the rate limit live in memory, so each server instance has its own.
+- Guest names are sent to the Claude API, which keeps Opus 5.6 requests for 30 days. If the model refuses a request, Anthropic may answer with another Claude model. The logs record which one.
+
+## Hours 3 to 6
+
+1. A test set of 20 to 30 messy nights from different hotels, scored on every prompt change.
+2. Generate at 06:45 by schedule, and alert a person when it fails.
+3. Store each night's reading, so history is read once and every hotel has an audit trail.
+4. A "this is wrong" button for managers that feeds the test set.
+5. Login and limits per hotel.
+
+## One surprise
+
+Rejecting correct sentences was a bigger problem than catching invented ones. The first check refused "The guest in Room 208 cannot open the safe", because the Chinese note has no word "Room". A check that is too strict pushes managers back to untranslated notes, so it now understands Chinese numbers and weekdays, ordinals and room lists.
+
+## Unfinished
+
+- The handover has not been run with the real model yet. The expected results for 29 and 30 May pass in tests with hand-written readings.
+- Not deployed yet.
