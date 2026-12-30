@@ -18,14 +18,30 @@ export interface UnfinishedStay {
 
 const CLOSED_STATUSES = new Set(['resolved', 'closed', 'done', 'complete', 'completed', 'fixed']);
 const STAY_TOPICS = new Set<Topic>(['check_in', 'check_out', 'occupancy']);
+const STAY = 'stay';
+const NOTE = 'note';
 const GUEST_MATTERS = new Set<string>(['immigration_reporting', 'identity_check', 'deposit']);
 
 export function isClosedStatus(status: string): boolean {
   return CLOSED_STATUSES.has(status.trim().toLowerCase());
 }
 
-export function signalOf({ entry, effect }: Fact): Signal {
+export function isInstruction({ gaps }: Fact): boolean {
+  return gaps.includes('embedded_instructions');
+}
+
+export function contradictsStatus({ entry, effect, isVerified }: Fact): boolean {
+  if (entry.status === null || !isVerified) return false;
+  return isClosedStatus(entry.status)
+    ? effect === 'opens' || effect === 'continues'
+    : effect === 'resolves';
+}
+
+export function signalOf(fact: Fact): Signal {
+  const { entry, effect } = fact;
+  if (contradictsStatus(fact)) return 'open';
   if (entry.status !== null) return isClosedStatus(entry.status) ? 'closed' : 'open';
+  if (isInstruction(fact)) return 'open';
   if (effect === 'resolves') return 'closed';
   return effect === 'info' ? 'info' : 'open';
 }
@@ -38,7 +54,7 @@ export function compareEntries(a: Entry, b: Entry): number {
 }
 
 function matterOf(topic: Topic): string {
-  return STAY_TOPICS.has(topic) ? 'stay' : topic;
+  return STAY_TOPICS.has(topic) ? STAY : topic;
 }
 
 export function buildTracks(facts: Fact[]): Track[] {
@@ -46,11 +62,12 @@ export function buildTracks(facts: Fact[]): Track[] {
   const sorted = [...facts].sort((a, b) => compareEntries(a.entry, b.entry));
 
   for (const fact of sorted) {
-    const matter = matterOf(fact.topic);
+    const matter = isInstruction(fact) ? NOTE : matterOf(fact.topic);
+    const standsAlone = matter === NOTE || fact.topic === 'other';
     const rooms = fact.rooms.length > 0 ? fact.rooms : [null];
     for (const room of rooms) {
-      const place = fact.topic === 'other' ? fact.entry.id : (room ?? fact.entry.guest);
-      const key = `${matter}:${place ?? fact.entry.id}`;
+      const place = room ?? fact.entry.guest ?? fact.entry.id;
+      const key = `${matter}:${standsAlone ? `${fact.entry.id}:` : ''}${place}`;
       const track = tracks.get(key) ?? { key, matter, room, facts: [] };
       track.facts.push(fact);
       tracks.set(key, track);
@@ -65,7 +82,7 @@ export function findUnfinishedStays(
 ): UnfinishedStay[] {
   return tracks.flatMap((stay) =>
     stay.facts
-      .filter((fact) => fact.topic === 'check_in' && stay.room !== null)
+      .filter(({ topic }) => topic === 'check_in' && stay.matter === STAY && stay.room !== null)
       .flatMap((checkIn) => {
         const before = addDays(checkIn.entry.morning, -1);
         const matter = tracks.find(

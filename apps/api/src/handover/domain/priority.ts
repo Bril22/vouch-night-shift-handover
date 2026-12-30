@@ -1,18 +1,13 @@
 import type { Topic } from './fact.js';
-import type { Flag } from './flags.js';
 import type { Progress } from './progress.js';
+import { isInstruction } from './track.js';
 
 export type Priority = 'act' | 'pending' | 'fyi';
 
 export interface PriorityDecision {
   priority: Priority;
   reason:
-    | 'critical_topic'
-    | 'health_tonight'
-    | 'due_this_morning'
-    | 'open'
-    | 'contradictory'
-    | 'closed_or_information';
+    'critical_topic' | 'health_tonight' | 'due_this_morning' | 'open' | 'closed_or_information';
 }
 
 const CRITICAL_TOPICS = new Set<Topic>([
@@ -25,13 +20,9 @@ const CRITICAL_TOPICS = new Set<Topic>([
 export function decidePriority(
   { isOpen, latest, state }: Pick<Progress, 'isOpen' | 'latest' | 'state'>,
   isDue: boolean,
-  flags: Flag[],
 ): PriorityDecision {
-  if (!isOpen) {
-    return flags.some(({ code }) => code === 'status_mismatch')
-      ? { priority: 'pending', reason: 'contradictory' }
-      : { priority: 'fyi', reason: 'closed_or_information' };
-  }
+  if (!isOpen) return { priority: 'fyi', reason: 'closed_or_information' };
+  if (isInstruction(latest)) return { priority: 'pending', reason: 'open' };
   if (CRITICAL_TOPICS.has(latest.topic)) return { priority: 'act', reason: 'critical_topic' };
   if (latest.topic === 'health' && state === 'new_tonight') {
     return { priority: 'act', reason: 'health_tonight' };

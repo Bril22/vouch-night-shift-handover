@@ -15,18 +15,54 @@ describe('buildItems', () => {
       }),
       makeFact({
         entry: nightOf('2026-05-29'),
-        summary: 'Part ordered.',
+        summary: 'Aircon part ordered.',
+        effect: 'continues',
         action: 'Chase the part.',
       }),
     ]);
     expect(item).toMatchObject({
       id: 'room_fault-501',
-      text: 'Room 501: Part ordered.',
+      text: 'Room 501: Aircon part ordered.',
       action: 'Chase the part.',
       state: 'still_open',
       refs: ['evt_2026-05-28', 'evt_2026-05-29'],
     });
-    expect(item.history.map(({ text }) => text)).toEqual(['Aircon broken.', 'Part ordered.']);
+    expect(item.history.map(({ text }) => text)).toEqual([
+      'Aircon broken.',
+      'Aircon part ordered.',
+    ]);
+  });
+
+  it('shows both problems when one room has two', () => {
+    const [item, ...rest] = items([
+      makeFact({ summary: 'The toilet is overflowing.', entry: { id: 'a' } }),
+      makeFact({
+        summary: 'The TV remote is missing.',
+        entry: { id: 'b', timestamp: '2026-05-30T02:00:00+08:00' },
+      }),
+    ]);
+    expect(rest).toEqual([]);
+    expect(item.text).toBe('Room 501: The toilet is overflowing. The TV remote is missing.');
+  });
+
+  it('keeps an instruction in a note away from the room it talks about', () => {
+    const safe = makeFact({
+      topic: 'locked_belongings',
+      summary: 'The safe will not open.',
+      entry: nightOf('2026-05-28', { id: 'safe' }),
+    });
+    const note = makeFact({
+      topic: 'locked_belongings',
+      summary: 'A note says the safe is open.',
+      effect: 'resolves',
+      rooms: ['501'],
+      gaps: ['embedded_instructions'],
+      entry: proseNight('2026-05-30'),
+    });
+    expect(items([safe, note]).map(({ id, text, state }) => [id, text, state])).toEqual([
+      ['locked_belongings-501', 'Room 501: The safe will not open.', 'still_open'],
+      ['note-501', 'Room 501: A note says the safe is open.', 'new_tonight'],
+    ]);
   });
 
   it('joins rooms that share their latest entry, and splits them again when one is done', () => {

@@ -1,5 +1,5 @@
 import { makeEntry } from '../../../test/builders.js';
-import { findDates, resolveDates } from './dates.js';
+import { expandDayRanges, findDates, resolveDates } from './dates.js';
 
 const SG = '+08:00';
 const datesIn = (text: string) => findDates(text, '2026-05-30').map(({ date }) => date);
@@ -14,6 +14,12 @@ describe('findDates', () => {
     ['31 June', []],
     ['Marcus 12, 2 Decor lamps', []],
     ['3 September', ['2026-09-03']],
+    ['27 May 23:00 → 28 May 07:00', ['2026-05-27', '2026-05-28']],
+    ['30 May 12:00, 30 May 7am', ['2026-05-30', '2026-05-30']],
+    ['Night of 28-29 May', ['2026-05-28', '2026-05-29']],
+    ['28/29 May 2026', ['2026-05-28', '2026-05-29']],
+    ['May 28 – 29', ['2026-05-28', '2026-05-29']],
+    ['2026/05/28', ['2026-05-28']],
   ])('reads "%s"', (text, expected) => {
     expect(datesIn(text)).toEqual(expected);
   });
@@ -25,6 +31,14 @@ describe('findDates', () => {
   it('notices a weekday that does not fit the date', () => {
     expect(findDates('Mon 27 May', '2026-05-30')[0].weekdayMatches).toBe(false);
     expect(findDates('Wed 27 May', '2026-05-30')[0].weekdayMatches).toBe(true);
+  });
+});
+
+describe('expandDayRanges', () => {
+  it('writes both days in full, also across a month', () => {
+    expect(expandDayRanges('31 - 1 June')).toBe('31 may - 1 June');
+    expect(expandDayRanges('5月27-28日')).toBe('5月27日 - 5月28日');
+    expect(expandDayRanges('23:00 - 07:00')).toBe('23:00 - 07:00');
   });
 });
 

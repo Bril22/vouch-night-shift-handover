@@ -3,7 +3,7 @@ import { resolveDates } from './dates.js';
 import type { Fact, Gap, Topic } from './fact.js';
 import type { Progress } from './progress.js';
 import { shiftEnd } from './shift.js';
-import { type Track, type UnfinishedStay, isClosedStatus } from './track.js';
+import { type Track, type UnfinishedStay, contradictsStatus, isClosedStatus } from './track.js';
 
 export type FlagCode =
   | Gap
@@ -14,6 +14,7 @@ export type FlagCode =
   | 'deadline_passed'
   | 'reopened'
   | 'status_mismatch'
+  | 'maybe_finished'
   | 'room_in_use'
   | 'original_text'
   | 'undated';
@@ -47,6 +48,20 @@ export function isDueOn(facts: Fact[], { morning, offset }: Night): boolean {
   return facts.some(({ dates, entry }) =>
     dates.some((mention) => resolveDates(mention, entry, offset).includes(morning)),
   );
+}
+
+export function lastDatedFacts(openMatters: Fact[][], tracks: Track[], night: Night): Fact[] {
+  const lastDated = (facts: Fact[]) =>
+    facts.findLast(
+      ({ dates, entry }) =>
+        entry.morning <= night.morning &&
+        dates.some((mention) => resolveDates(mention, entry, night.offset).length > 0),
+    );
+  const dated = openMatters.flatMap((facts) => lastDated(facts) ?? []);
+  if (dated.length > 0) return [...new Set(dated)];
+  return tracks
+    .filter(({ matter }) => matter === 'stay')
+    .flatMap(({ facts }) => lastDated(facts) ?? []);
 }
 
 export function dateFlags(fact: Fact, { morning, offset }: Night): Flag[] {
@@ -99,23 +114,19 @@ export function roomLabel(rooms: string[]): string {
   return `${sorted.length > 1 ? 'Rooms' : 'Room'} ${sorted.join(', ')}`;
 }
 
-function statusFlag({ entry, effect }: Fact): Flag | null {
-  if (entry.status === null) return null;
-  const isClosed = isClosedStatus(entry.status);
-  const contradicts = isClosed
-    ? effect === 'opens' || effect === 'continues'
-    : effect === 'resolves';
-  if (!contradicts) return null;
-  const reading = isClosed ? 'unfinished' : 'finished';
+function statusFlag(fact: Fact): Flag | null {
+  const { status } = fact.entry;
+  if (status === null || !contradictsStatus(fact)) return null;
+  const reading = isClosedStatus(status) ? 'unfinished' : 'finished';
   return {
     code: 'status_mismatch',
-    message: `The log status is "${entry.status}", but the text describes something ${reading}.`,
+    message: `The log status is "${status}", but the text describes something ${reading}.`,
   };
 }
 
 function factFlags(fact: Fact): Flag[] {
   const flags: Flag[] = fact.gaps.map((gap) => ({ code: gap, message: GAP_MESSAGES[gap] }));
-  const status = fact.isVerified ? statusFlag(fact) : null;
+  const status = statusFlag(fact);
   if (status) flags.push(status);
   if (fact.effect === 'assumed_resolved') {
     flags.push({
@@ -141,11 +152,14 @@ export function collectFlags(
   night: Night,
   unfinishedStays: UnfinishedStay[],
 ): Flag[] {
-  const { latest, openFacts, isOpen, reopenedAfter } = progress;
+  const { latest, openMatters, isOpen, reopenedAfter, unconfirmedClose } = progress;
+  const openFacts = openMatters.flat();
   const flags = (isOpen ? openFacts : [latest]).flatMap(factFlags);
 
   if (isOpen) {
-    flags.push(...dateFlags(latest, night));
+    flags.push(
+      ...lastDatedFacts(openMatters, tracks, night).flatMap((fact) => dateFlags(fact, night)),
+    );
     const deadline = deadlineFlag(tracks, night);
     if (deadline) flags.push(deadline);
     if (tracks.every(({ room }) => room === null) && !latest.entry.guest) {
@@ -159,6 +173,13 @@ export function collectFlags(
         message: `Marked settled on the night ending ${formatDay(reopenedAfter)}, then raised again.`,
       });
     }
+  }
+  if (unconfirmedClose) {
+    const since = formatDay(unconfirmedClose.entry.morning);
+    flags.push({
+      code: 'maybe_finished',
+      message: `A note from the night ending ${since} says something here is finished, but not clearly this. Read the original notes and confirm.`,
+    });
   }
   for (const { checkIn, earlier } of unfinishedStays) {
     if (!openFacts.includes(checkIn)) continue;

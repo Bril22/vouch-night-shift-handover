@@ -2,9 +2,11 @@ import { makeEntry, makeFact, nightOf, proseNight } from '../../../test/builders
 import {
   buildTracks,
   compareEntries,
+  contradictsStatus,
   findUnfinishedStays,
   hasOtherGuest,
   isClosedStatus,
+  isInstruction,
   isSameGuest,
   signalOf,
 } from './track.js';
@@ -18,9 +20,20 @@ describe('isClosedStatus', () => {
 });
 
 describe('signalOf', () => {
-  it('trusts the status of an event over the reading of its text', () => {
+  it('follows the status of an event, and stays open when its text disagrees', () => {
+    expect(signalOf(makeFact({ effect: 'info', entry: { status: 'resolved' } }))).toBe('closed');
+    expect(signalOf(makeFact({ effect: 'info', entry: { status: 'pending' } }))).toBe('open');
     expect(signalOf(makeFact({ effect: 'resolves', entry: { status: 'pending' } }))).toBe('open');
-    expect(signalOf(makeFact({ effect: 'opens', entry: { status: 'resolved' } }))).toBe('closed');
+    expect(signalOf(makeFact({ effect: 'opens', entry: { status: 'resolved' } }))).toBe('open');
+  });
+
+  it('never closes anything on the word of an instruction', () => {
+    const note = makeFact({
+      effect: 'resolves',
+      gaps: ['embedded_instructions'],
+      entry: proseNight('2026-05-28'),
+    });
+    expect(signalOf(note)).toBe('open');
   });
 
   it.each([
@@ -31,6 +44,23 @@ describe('signalOf', () => {
     ['info', 'info'],
   ] as const)('reads free text that "%s" as %s', (effect, signal) => {
     expect(signalOf(makeFact({ effect, entry: proseNight('2026-05-28') }))).toBe(signal);
+  });
+});
+
+describe('contradictsStatus', () => {
+  it('needs a checked reading and a status to compare', () => {
+    const fact = (isVerified: boolean, status: string | null) =>
+      makeFact({ effect: 'opens', isVerified, entry: { status } });
+    expect(contradictsStatus(fact(true, 'resolved'))).toBe(true);
+    expect(contradictsStatus(fact(false, 'resolved'))).toBe(false);
+    expect(contradictsStatus(fact(true, null))).toBe(false);
+  });
+});
+
+describe('isInstruction', () => {
+  it('looks for the gap', () => {
+    expect(isInstruction(makeFact({ gaps: ['embedded_instructions'] }))).toBe(true);
+    expect(isInstruction(makeFact())).toBe(false);
   });
 });
 

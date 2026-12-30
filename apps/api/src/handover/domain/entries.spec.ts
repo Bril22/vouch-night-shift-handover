@@ -24,6 +24,7 @@ describe('collectEntries', () => {
     expect(collectEntries(sampleRequest('2026-05-29')).omitted).toContainEqual({
       sourceId: 'evt_0014',
       reason: 'after_cutoff',
+      text: null,
     });
   });
 
@@ -37,7 +38,11 @@ describe('collectEntries', () => {
     const request = sampleRequest('2026-05-30');
     const [event] = request.events;
     const twice = collectEntries({ ...request, events: [event, { ...event }] });
-    expect(twice.omitted).toContainEqual({ sourceId: event.id, reason: 'duplicate' });
+    expect(twice.omitted).toContainEqual({
+      sourceId: event.id,
+      reason: 'duplicate',
+      text: event.description,
+    });
     expect(() =>
       collectEntries({ ...request, events: [event, { ...event, description: 'Other' }] }),
     ).toThrow(ConflictingEventError);

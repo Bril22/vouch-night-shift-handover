@@ -3,8 +3,12 @@ import type { Fact } from './fact.js';
 import { progressOf } from './progress.js';
 import { buildTracks } from './track.js';
 
-const on = (morning: string, status: string, id = `evt_${morning}`) =>
-  makeFact({ entry: nightOf(morning, { id, status }) });
+const on = (
+  morning: string,
+  status: string,
+  id = `evt_${morning}`,
+  timestamp = `${morning}T01:00:00+08:00`,
+) => makeFact({ entry: nightOf(morning, { id, status, timestamp }) });
 
 const progress = (facts: Fact[], morning = '2026-05-30', forcedOpen?: Set<Fact>) =>
   progressOf(buildTracks(facts)[0], morning, forcedOpen);
@@ -83,6 +87,57 @@ describe('progressOf', () => {
     expect(progress([open, closed({}, 'Ana')])?.isOpen).toBe(false);
     expect(progress([open, closed({}, 'Ben')])?.isOpen).toBe(true);
     expect(progress([open, closed({ topic: 'check_in' }, 'Ana')])?.isOpen).toBe(true);
+  });
+
+  it('keeps a contradictory entry open on later mornings', () => {
+    const wallet = makeFact({
+      topic: 'security',
+      effect: 'opens',
+      entry: nightOf('2026-05-29', { status: 'resolved' }),
+    });
+    expect(progress([wallet])).toMatchObject({ state: 'still_open', isOpen: true });
+  });
+
+  it('closes only the matter the closing entry is about', () => {
+    const aircon = makeFact({ entry: nightOf('2026-05-28') });
+    const remote = makeFact({
+      summary: 'The TV remote is missing.',
+      entry: nightOf('2026-05-29', { id: 'tv' }),
+    });
+    const fix = (summary: string) =>
+      makeFact({ summary, entry: nightOf('2026-05-30', { id: 'fix', status: 'resolved' }) });
+
+    expect(progress([aircon, fix('The TV remote was replaced.')])).toMatchObject({
+      isOpen: true,
+      unconfirmedClose: { summary: 'The TV remote was replaced.' },
+    });
+    expect(progress([aircon, fix('The aircon was repaired.')])?.state).toBe('newly_resolved');
+    expect(progress([aircon, remote, fix('The TV remote was replaced.')])).toMatchObject({
+      isOpen: true,
+      openMatters: [[aircon]],
+      unconfirmedClose: null,
+    });
+  });
+
+  it('reports a finish it could not place, until a later note overrides it', () => {
+    const leak = (night: Partial<Fact['entry']>, effect: Fact['effect']) =>
+      makeFact({ topic: 'water_leak', effect, entry: night, rooms: ['501'] });
+    const worse = leak(proseNight('2026-05-29', { id: 'worse' }), 'continues');
+    const fixed = leak(proseNight('2026-05-29', { id: 'zfixed' }), 'resolves');
+    const again = leak(nightOf('2026-05-30'), 'opens');
+    expect(progress([worse, fixed])).toMatchObject({ isOpen: true, unconfirmedClose: fixed });
+    expect(progress([worse, fixed, again])?.unconfirmedClose).toBeNull();
+  });
+
+  it('knows when a problem came back after a fix in the same night', () => {
+    const at = (id: string, time: string, status: string) =>
+      on('2026-05-30', status, id, `2026-05-30T${time}:00+08:00`);
+    const facts = [
+      at('a', '01:00', 'pending'),
+      at('b', '02:00', 'resolved'),
+      at('c', '03:00', 'pending'),
+    ];
+    expect(progress(facts)).toMatchObject({ isOpen: true, unconfirmedClose: null });
   });
 
   it('keeps a closed entry open when it is contradicted', () => {

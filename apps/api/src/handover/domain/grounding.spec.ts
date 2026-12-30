@@ -1,6 +1,6 @@
 import { makeEntry, makeReading } from '../../../test/builders.js';
 import type { FactReading } from './fact.js';
-import { groundNight, isQuoted, unsupportedTerms } from './grounding.js';
+import { groundNight, isEvidence, isQuoted, unsupportedTerms } from './grounding.js';
 
 const entry = makeEntry({
   text: 'Card declined for SGD 1,200 at 2am.\nMr Osei will pay "tomorrow".',
@@ -27,6 +27,15 @@ describe('isQuoted', () => {
   });
 });
 
+describe('isEvidence', () => {
+  it('needs more than a letter, unless that is the whole entry', () => {
+    expect(isEvidence('e', entry)).toBe(false);
+    expect(isEvidence('Card declined', entry)).toBe(true);
+    expect(isEvidence('Leak.', makeEntry({ text: 'Leak.' }))).toBe(true);
+    expect(isEvidence('打不开了', makeEntry({ text: '208 房的保险箱打不开了' }))).toBe(true);
+  });
+});
+
 describe('unsupportedTerms', () => {
   it('accepts numbers and names from the entry', () => {
     expect(unsupportedTerms('Guest Osei in 501 owes SGD 1200 since 2am.', entry)).toEqual([]);
@@ -37,6 +46,19 @@ describe('unsupportedTerms', () => {
       '1300',
       'Daniel',
     ]);
+    expect(unsupportedTerms('Ahmed was drunk.', entry)).toEqual(['Ahmed']);
+  });
+
+  it.each([
+    ['208 房的客人打不开保险箱', 'The guest in Room 208 cannot open the safe.'],
+    ['维修周六来', 'The repair is on Saturday.'],
+    ['305 房电视坏了', 'The TV in 305 is broken.'],
+    ['wifi keeps dropping', 'The Wi-Fi keeps dropping.'],
+    ['凌晨两点漏水', 'Water leaked at 2am.'],
+    ['Guest’s bag, second floor', "The guest's bag is on the 2nd floor."],
+    ['Rooms 305,306,307 noisy', 'Rooms 305, 306, 307 are noisy.'],
+  ])('accepts a fair reading of "%s"', (text, summary) => {
+    expect(unsupportedTerms(summary, makeEntry({ text, room: null }))).toEqual([]);
   });
 });
 
@@ -91,10 +113,10 @@ describe('groundNight', () => {
     const prose = makeEntry({
       kind: 'prose',
       room: null,
-      text: 'Card declined in 502, moved from 503.',
+      text: 'Card declined in 502, 12A, moved from 503.',
     });
     expect(read({ rooms: ['999'] }).facts[0].rooms).toEqual(['501']);
-    expect(read({ rooms: ['502', '999'] }, prose).facts[0].rooms).toEqual(['502']);
+    expect(read({ rooms: ['502', '12A', '999'] }, prose).facts[0].rooms).toEqual(['502', '12A']);
   });
 
   it('keeps an entry the model skipped', () => {
@@ -111,8 +133,43 @@ describe('groundNight', () => {
         { sourceId: 'log_1', facts: [] },
       ],
     });
-    expect(nothingToReport).toEqual(['log_1']);
+    expect(nothingToReport).toEqual([prose]);
     expect(facts.map((fact) => fact.entry.id)).toEqual([entry.id]);
+  });
+
+  it('shows a note with a room number even when the model calls it empty', () => {
+    const prose = makeEntry({ kind: 'prose', text: '305 guest collapsed', room: null });
+    const { facts, rejections } = groundNight([prose], {
+      entries: [{ sourceId: prose.id, facts: [] }],
+    });
+    expect(facts[0]).toMatchObject({ summary: '305 guest collapsed', isVerified: false });
+    expect(rejections[0].reason).toBe('entry_not_read');
+  });
+
+  it('says so when an event has no description', () => {
+    const { facts } = read({}, makeEntry({ text: ' ' }));
+    expect(facts[0]).toMatchObject({
+      summary: 'This entry has no description.',
+      gaps: ['unclear'],
+    });
+  });
+
+  it('marks every fact of an entry that holds instructions', () => {
+    const { facts } = groundNight([entry], {
+      entries: [
+        {
+          sourceId: entry.id,
+          facts: [
+            makeReading({ quote: 'Card declined', gaps: ['embedded_instructions'] }),
+            makeReading({ quote: 'Card declined' }),
+          ],
+        },
+      ],
+    });
+    expect(facts.map(({ gaps }) => gaps)).toEqual([
+      ['embedded_instructions'],
+      ['embedded_instructions'],
+    ]);
   });
 
   it('ignores facts about sources that do not exist', () => {

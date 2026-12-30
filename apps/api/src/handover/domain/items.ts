@@ -1,6 +1,13 @@
 import type { Entry } from './entry.js';
 import type { Fact } from './fact.js';
-import { type Flag, type Night, collectFlags, isDueOn, roomLabel } from './flags.js';
+import {
+  type Flag,
+  type Night,
+  collectFlags,
+  isDueOn,
+  lastDatedFacts,
+  roomLabel,
+} from './flags.js';
 import { type Priority, type PriorityDecision, decidePriority } from './priority.js';
 import { type Progress, type State, progressOf } from './progress.js';
 import {
@@ -48,7 +55,8 @@ const unique = <T>(values: T[]) => [...new Set(values)];
 function joinTracks(tracks: { track: Track; progress: Progress }[]): Thread[] {
   const threads = new Map<string, Thread>();
   for (const { track, progress } of tracks) {
-    const key = [track.matter, progress.state, progress.isOpen, progress.latest.entry.id].join('|');
+    const shown = currentFacts(progress).map(({ entry }) => entry.id);
+    const key = [track.matter, progress.state, progress.isOpen, ...shown].join('|');
     const thread = threads.get(key);
     if (!thread) {
       threads.set(key, { progress, tracks: [track] });
@@ -59,10 +67,15 @@ function joinTracks(tracks: { track: Track; progress: Progress }[]): Thread[] {
       ...thread.progress,
       openedOn: [thread.progress.openedOn, progress.openedOn].sort()[0],
       reopenedAfter: thread.progress.reopenedAfter ?? progress.reopenedAfter,
-      openFacts: unique([...thread.progress.openFacts, ...progress.openFacts]),
+      openMatters: [...thread.progress.openMatters, ...progress.openMatters],
+      unconfirmedClose: thread.progress.unconfirmedClose ?? progress.unconfirmedClose,
     };
   }
   return [...threads.values()];
+}
+
+function currentFacts({ isOpen, openMatters, latest }: Progress): Fact[] {
+  return isOpen ? openMatters.flatMap((facts) => facts.at(-1) ?? []) : [latest];
 }
 
 function buildItem(
@@ -75,15 +88,16 @@ function buildItem(
     ({ entry }) => entry.morning <= night.morning,
   );
   const related = unfinishedStays
-    .filter(({ checkIn }) => progress.openFacts.includes(checkIn))
+    .filter(({ checkIn }) => progress.openMatters.flat().includes(checkIn))
     .map(({ earlier }) => earlier);
-  const latest = facts.filter(({ entry }) => entry === progress.latest.entry);
-  const summary = unique(latest.map((fact) => fact.summary)).join(' ');
-  const actions = unique(latest.flatMap(({ action }) => action ?? []));
+  const shownEntries = new Set(currentFacts(progress).map(({ entry }) => entry));
+  const shown = facts.filter(({ entry }) => shownEntries.has(entry));
+  const summary = unique(shown.map((fact) => fact.summary)).join(' ');
+  const actions = unique(shown.flatMap(({ action }) => action ?? []));
 
   const flags = collectFlags(progress, tracks, night, unfinishedStays);
-  const isDue = progress.isOpen && isDueOn(facts, night);
-  const { priority, reason } = decidePriority(progress, isDue, flags);
+  const isDue = isDueOn(lastDatedFacts(progress.openMatters, tracks, night), night);
+  const { priority, reason } = decidePriority(progress, isDue);
 
   const item: HandoverItem = {
     id: `${tracks[0].matter}-${rooms.join('-') || progress.latest.entry.id}`,

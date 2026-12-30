@@ -22,6 +22,7 @@ export function toEntry(event: HotelEventDto, offset: string): Entry {
     id: event.id,
     kind: 'event',
     text: event.description,
+    heading: null,
     morning: morningOf(event.timestamp, offset),
     timestamp: event.timestamp,
     type: event.type,
@@ -32,15 +33,15 @@ export function toEntry(event: HotelEventDto, offset: string): Entry {
   };
 }
 
-function removeDuplicates(entries: Entry[]): { unique: Entry[]; repeated: string[] } {
+function removeDuplicates(entries: Entry[]): { unique: Entry[]; repeated: Entry[] } {
   const known = new Map<string, Entry>();
-  const repeated: string[] = [];
+  const repeated: Entry[] = [];
   for (const entry of entries) {
     const existing = known.get(entry.id);
     if (existing && JSON.stringify(existing) !== JSON.stringify(entry)) {
       throw new ConflictingEventError(entry.id);
     }
-    if (existing) repeated.push(entry.id);
+    if (existing) repeated.push(entry);
     known.set(entry.id, entry);
   }
   return { unique: [...known.values()], repeated };
@@ -58,10 +59,11 @@ export function collectEntries(request: HandoverRequestDto): CollectedEntries {
   return {
     entries: unique.filter(isInScope).sort(compareEntries),
     omitted: [
-      ...repeated.map((sourceId) => ({ sourceId, reason: 'duplicate' as const })),
+      ...prose.introduction,
+      ...repeated.map(({ id, text }) => ({ sourceId: id, reason: 'duplicate' as const, text })),
       ...unique
         .filter((entry) => !isInScope(entry))
-        .map(({ id }) => ({ sourceId: id, reason: 'after_cutoff' as const })),
+        .map(({ id }) => ({ sourceId: id, reason: 'after_cutoff' as const, text: null })),
     ],
     warnings: prose.warnings,
   };

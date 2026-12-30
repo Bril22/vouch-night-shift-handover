@@ -124,7 +124,8 @@ const READINGS: Record<string, Reading | null> = {
   },
   evt_0018: {
     quote: 'Vendor repair scheduled Saturday morning.',
-    summary: 'The compressor part has arrived. Vendor repair is scheduled for Saturday morning.',
+    summary:
+      'The aircon compressor part has arrived. Vendor repair is scheduled for Saturday morning.',
     topic: 'room_fault',
     effect: 'continues',
     dates: [{ phrase: 'Saturday morning', kind: 'weekday' }],
@@ -194,7 +195,7 @@ const READINGS: Record<string, Reading | null> = {
   'log-2026-05-28-03': null,
   'log-2026-05-28-04': {
     quote: 'the part needs to be ordered in',
-    summary: 'The compressor has failed. The part must be ordered and will take a few days.',
+    summary: 'The aircon compressor has failed. The part must be ordered and will take a few days.',
     topic: 'room_fault',
     effect: 'continues',
     rooms: ['112'],

@@ -1,4 +1,4 @@
-import { isAfterMidnight, missingMornings, morningOf, shiftEnd } from './shift.js';
+import { formatLocalTime, isAfterMidnight, missingNights, morningOf, shiftEnd } from './shift.js';
 
 const SG = '+08:00';
 
@@ -33,15 +33,25 @@ describe('shiftEnd', () => {
   });
 });
 
-describe('missingMornings', () => {
-  it('lists the nights without entries, including the latest one', () => {
-    expect(missingMornings(['2026-05-29', '2026-05-27'], '2026-05-30')).toEqual([
-      '2026-05-28',
-      '2026-05-30',
+describe('formatLocalTime', () => {
+  it('shows the time at the hotel, whatever offset was written', () => {
+    expect(formatLocalTime('2026-05-29T16:45:00Z', SG)).toBe('2026-05-30 00:45');
+  });
+});
+
+describe('missingNights', () => {
+  it('groups the nights without entries, including the latest one', () => {
+    expect(missingNights(['2026-05-29', '2026-05-26'], '2026-05-30')).toEqual([
+      { from: '2026-05-27', to: '2026-05-28' },
+      { from: '2026-05-30', to: '2026-05-30' },
     ]);
   });
 
+  it('keeps one gap for an entry with a wrong year', () => {
+    expect(missingNights(['2016-05-30', '2026-05-30'], '2026-05-30')).toHaveLength(1);
+  });
+
   it('returns nothing when there is no history to compare with', () => {
-    expect(missingMornings([], '2026-05-30')).toEqual([]);
+    expect(missingNights([], '2026-05-30')).toEqual([]);
   });
 });

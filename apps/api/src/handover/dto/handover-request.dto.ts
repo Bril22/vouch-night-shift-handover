@@ -45,7 +45,6 @@ export class HotelEventDto {
   guest?: string | null;
 
   @IsString()
-  @IsNotEmpty()
   @MaxLength(5_000)
   description: string;
 

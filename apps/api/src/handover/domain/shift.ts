@@ -12,6 +12,11 @@ function localTime(timestamp: string, offset: string) {
   };
 }
 
+export function formatLocalTime(timestamp: string, offset: string): string {
+  const local = new Date(Date.parse(timestamp) + offsetToMs(offset)).toISOString();
+  return local.slice(0, 16).replace('T', ' ');
+}
+
 export function morningOf(timestamp: string, offset: string): string {
   const { date, msOfDay } = localTime(timestamp, offset);
   return msOfDay <= SHIFT_END_MS ? date : addDays(date, 1);
@@ -25,10 +30,17 @@ export function shiftEnd(morning: string, offset: string): number {
   return Date.parse(morning) + SHIFT_END_MS - offsetToMs(offset);
 }
 
-export function missingMornings(present: string[], until: string): string[] {
-  if (present.length === 0) return [];
-  const known = new Set(present);
-  const first = [...known].sort()[0];
-  const all = Array.from({ length: daysBetween(first, until) + 1 }, (_, i) => addDays(first, i));
-  return all.filter((morning) => !known.has(morning));
+export interface NightGap {
+  from: string;
+  to: string;
+}
+
+export function missingNights(present: string[], until: string): NightGap[] {
+  const known = [...new Set(present)].sort();
+  if (known.length === 0) return [];
+  return known.flatMap((morning, index) => {
+    const next = known[index + 1] ?? addDays(until, 1);
+    if (daysBetween(morning, next) <= 1) return [];
+    return [{ from: addDays(morning, 1), to: addDays(next, -1) }];
+  });
 }

@@ -4,15 +4,17 @@ import { collectEntries, groupByNight } from './domain/entries.js';
 import type { Entry, OmittedEntry } from './domain/entry.js';
 import { type GroundedNight, groundNight } from './domain/grounding.js';
 import { type DecidedItem, type HandoverItem, buildItems } from './domain/items.js';
-import { missingMornings } from './domain/shift.js';
+import { type NightGap, formatLocalTime, missingNights } from './domain/shift.js';
 import type { HandoverRequestDto } from './dto/handover-request.dto.js';
 import { NightReader } from './interpreter/night-reader.js';
 
 export interface Source {
   text: string;
+  heading: string | null;
   kind: Entry['kind'];
   morning: string | null;
   timestamp: string | null;
+  localTime: string | null;
   type: string | null;
   room: string | null;
   guest: string | null;
@@ -43,11 +45,11 @@ export class HandoverService {
       event: 'input.collected',
       ...context,
       entryIds: entries.map(({ id }) => id),
-      omitted,
+      omitted: omitted.map(({ sourceId, reason }) => ({ sourceId, reason })),
     });
 
     const nights = await Promise.all(
-      groupByNight(entries).map(async (night) => groundNight(night, await this.reader.read(night))),
+      groupByNight(entries).map((night) => this.readNight(night, context)),
     );
     const rejections = nights.flatMap((night) => night.rejections);
     for (const rejection of rejections) {
@@ -66,23 +68,42 @@ export class HandoverService {
       hotel: { id: hotel.id, name: hotel.name },
       morningDate,
       items,
-      sources: citedSources(items, entries),
+      sources: citedSources(items, entries, hotel.timezone),
       warnings: [
         ...feedWarnings(entries, morningDate),
         ...warnings,
+        ...quietNightWarnings(nights),
         ...rejectionWarnings(rejections),
       ],
       omitted: [
         ...omitted,
         ...nights.flatMap(({ nothingToReport }) =>
-          nothingToReport.map((sourceId) => ({ sourceId, reason: 'nothing_to_report' as const })),
+          nothingToReport.map(({ id, text }) => ({
+            sourceId: id,
+            reason: 'nothing_to_report' as const,
+            text,
+          })),
         ),
-        ...closedEarlier.map(({ id }) => ({
+        ...closedEarlier.map(({ id, text }) => ({
           sourceId: id,
           reason: 'closed_on_earlier_night' as const,
+          text,
         })),
       ],
     };
+  }
+
+  private async readNight(entries: Entry[], context: object): Promise<GroundedNight> {
+    const night = groundNight(entries, await this.reader.read(entries));
+    this.logger.log({
+      event: 'night.read',
+      ...context,
+      night: entries[0].morning,
+      entries: entries.length,
+      facts: night.facts.length,
+      rejected: night.rejections.length,
+    });
+    return night;
   }
 
   private logDecisions(decided: DecidedItem[], context: object): void {
@@ -103,14 +124,22 @@ export class HandoverService {
   }
 }
 
-export function citedSources(items: HandoverItem[], entries: Entry[]): Record<string, Source> {
+export function citedSources(
+  items: HandoverItem[],
+  entries: Entry[],
+  offset: string,
+): Record<string, Source> {
   const cited = new Set(items.flatMap(({ refs }) => refs));
   return Object.fromEntries(
     entries
       .filter(({ id }) => cited.has(id))
       .map(({ id, isDated, ...entry }) => [
         id,
-        { ...entry, morning: isDated ? entry.morning : null },
+        {
+          ...entry,
+          morning: isDated ? entry.morning : null,
+          localTime: entry.timestamp && formatLocalTime(entry.timestamp, offset),
+        },
       ]),
   );
 }
@@ -118,21 +147,39 @@ export function citedSources(items: HandoverItem[], entries: Entry[]): Record<st
 export function feedWarnings(entries: Entry[], morningDate: string): string[] {
   if (entries.length === 0) return ['No input received; verify the feed.'];
 
-  const missing = missingMornings(
-    entries.map(({ morning }) => morning),
-    morningDate,
-  );
-  return missing.map((morning) =>
-    morning === morningDate
-      ? `No entries for the night ending ${formatDay(morning)}. This does not mean the night was quiet; verify the feed.`
-      : `No entries for the night ending ${formatDay(morning)}. Something may be missing from the history.`,
+  const mornings = entries.map(({ morning }) => morning);
+  return missingNights(mornings, morningDate).map((gap) =>
+    gap.to === morningDate
+      ? `No entries for ${describeGap(gap)}. This does not mean it was quiet; verify the feed.`
+      : `No entries for ${describeGap(gap)}. Something may be missing from the history.`,
   );
 }
 
+function describeGap({ from, to }: NightGap): string {
+  if (from === to) return `the night ending ${formatDay(from)}`;
+  const year = (date: string) =>
+    from.slice(0, 4) === to.slice(0, 4) ? '' : ` ${date.slice(0, 4)}`;
+  return `the nights ending ${formatDay(from)}${year(from)} to ${formatDay(to)}${year(to)}`;
+}
+
+export function quietNightWarnings(nights: GroundedNight[]): string[] {
+  return nights
+    .filter(({ facts, nothingToReport }) => facts.length === 0 && nothingToReport.length > 0)
+    .map(
+      ({ nothingToReport: [{ morning }] }) =>
+        `Nothing to report was found in the notes of the night ending ${formatDay(morning)}. Check the original notes before treating it as quiet.`,
+    );
+}
+
 export function rejectionWarnings(rejections: GroundedNight['rejections']): string[] {
-  const ids = [...new Set(rejections.map(({ sourceId }) => sourceId))];
-  return ids.map(
+  const known = rejections.filter(({ reason }) => reason !== 'unknown_source');
+  const ids = [...new Set(known.map(({ sourceId }) => sourceId))];
+  const warnings = ids.map(
     (id) =>
       `Part of the reading of ${id} did not match its source and was left out. Read the original note.`,
   );
+  if (known.length < rejections.length) {
+    warnings.push('The reader returned text about an entry that does not exist. It was left out.');
+  }
+  return warnings;
 }

@@ -11,6 +11,7 @@ import { isAfterMidnight } from './shift.js';
 export interface FoundDate {
   date: string;
   index: number;
+  text: string;
   weekdayMatches: boolean;
 }
 
@@ -32,26 +33,23 @@ const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', '
 const MONTH =
   '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
 const WEEKDAY = '(?:(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\.?,?\\s+)?';
+const YEAR = '(?:,?\\s+(20\\d{2}))?';
+const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
+const NOT_A_TIME = '(?!\\s*(?:[:.]\\d|[ap]m\\b))';
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const CHINESE_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 const DATE_FORMATS: { pattern: RegExp; read: (match: RegExpExecArray) => DateParts }[] = [
   {
-    pattern: /\b(\d{4})-(\d{2})-(\d{2})\b/g,
+    pattern: /\b(\d{4})[-/](\d{2})[-/](\d{2})\b/g,
     read: ([, year, month, day]) => ({ year, month: Number(month), day }),
   },
   {
-    pattern: new RegExp(
-      `\\b${WEEKDAY}(\\d{1,2})(?:st|nd|rd|th)?\\s+${MONTH}\\b(?:,?\\s+(\\d{4}))?`,
-      'gi',
-    ),
+    pattern: new RegExp(`\\b${WEEKDAY}${DAY}\\s+${MONTH}\\b${YEAR}`, 'gi'),
     read: ([, weekday, day, month, year]) => ({ weekday, year, month: monthNumber(month), day }),
   },
   {
-    pattern: new RegExp(
-      `\\b${WEEKDAY}${MONTH}\\s+(\\d{1,2})(?:st|nd|rd|th)?\\b(?:,?\\s+(\\d{4}))?`,
-      'gi',
-    ),
+    pattern: new RegExp(`\\b${WEEKDAY}${MONTH}\\s+${DAY}\\b${NOT_A_TIME}${YEAR}`, 'gi'),
     read: ([, weekday, month, day, year]) => ({ weekday, year, month: monthNumber(month), day }),
   },
   {
@@ -59,6 +57,14 @@ const DATE_FORMATS: { pattern: RegExp; read: (match: RegExpExecArray) => DatePar
     read: ([, year, month, day]) => ({ year, month: Number(month), day }),
   },
 ];
+
+const RANGE = '\\s*(?:[-–—/&~→]|to|and)\\s*';
+const DAY_RANGE = new RegExp(`(?<![\\d:.])${DAY}${RANGE}(${WEEKDAY}${DAY})\\s+${MONTH}\\b`, 'gi');
+const MONTH_RANGE = new RegExp(
+  `\\b${MONTH}\\s+${DAY}${RANGE}${DAY}\\b${NOT_A_TIME}(?!\\s+${MONTH}\\b)`,
+  'gi',
+);
+const HAN_RANGE = /(\d{1,2})月(\d{1,2})[日号]?\s*[-–—~至到→]\s*(\d{1,2})[日号]/g;
 
 interface DateParts {
   weekday?: string;
@@ -81,15 +87,27 @@ function toDate({ year, month, day }: DateParts, reference: string): string | nu
   return closest ?? null;
 }
 
+export function expandDayRanges(text: string): string {
+  return text
+    .replace(DAY_RANGE, (_match, first, second, _weekday, last, month) => {
+      const isSameMonth = Number(first) < Number(last);
+      const firstMonth = isSameMonth ? month : MONTHS[(monthNumber(month) + 10) % 12];
+      return `${first} ${firstMonth} - ${second} ${month}`;
+    })
+    .replace(MONTH_RANGE, '$1 $2 - $1 $3')
+    .replace(HAN_RANGE, '$1月$2日 - $1月$3日');
+}
+
 export function findDates(text: string, reference: string): FoundDate[] {
+  const expanded = expandDayRanges(text);
   return DATE_FORMATS.flatMap(({ pattern, read }) =>
-    [...text.matchAll(pattern)].flatMap((match) => {
+    [...expanded.matchAll(pattern)].flatMap((match) => {
       const parts = read(match as RegExpExecArray);
       const date = toDate(parts, reference);
       if (!date) return [];
       const weekday = parts.weekday?.toLowerCase();
       const weekdayMatches = !weekday || WEEKDAYS[weekdayOf(date)] === weekday;
-      return [{ date, index: match.index, weekdayMatches }];
+      return [{ date, index: match.index, text: match[0], weekdayMatches }];
     }),
   ).sort((a, b) => a.index - b.index);
 }

@@ -1,6 +1,13 @@
 import { makeFact, nightOf, proseNight } from '../../../test/builders.js';
 import type { Fact } from './fact.js';
-import { collectFlags, dateFlags, deadlineFlag, isDueOn, roomLabel } from './flags.js';
+import {
+  collectFlags,
+  dateFlags,
+  deadlineFlag,
+  isDueOn,
+  lastDatedFacts,
+  roomLabel,
+} from './flags.js';
 import { progressOf } from './progress.js';
 import { buildTracks } from './track.js';
 
@@ -23,6 +30,26 @@ describe('isDueOn', () => {
       isDueOn([tomorrow], nightAt(morning)),
     );
     expect(due).toEqual([false, true, true, false]);
+  });
+});
+
+describe('lastDatedFacts', () => {
+  const dated = (morning: string, phrase: string, topic: Fact['topic'] = 'room_fault') =>
+    makeFact({ topic, dates: [{ phrase, kind: 'weekday' }], entry: nightOf(morning) });
+
+  it('uses the newest date, even when a later note has none', () => {
+    const first = dated('2026-05-27', 'Saturday');
+    const moved = dated('2026-05-28', 'Monday');
+    const plain = makeFact({ entry: nightOf('2026-05-29') });
+    expect(lastDatedFacts([[first, moved, plain]], [], nightAt('2026-05-30'))).toEqual([moved]);
+  });
+
+  it('falls back to the dates of the stay for a room that is in doubt', () => {
+    const checkIn = dated('2026-05-27', 'Saturday', 'check_in');
+    const doubt = makeFact({ topic: 'occupancy', entry: nightOf('2026-05-28') });
+    const tracks = buildTracks([checkIn, doubt]);
+    expect(lastDatedFacts([[doubt]], tracks, nightAt('2026-05-30'))).toEqual([checkIn]);
+    expect(lastDatedFacts([[makeFact()]], [], nightAt('2026-05-30'))).toEqual([]);
   });
 });
 
@@ -105,6 +132,17 @@ describe('collectFlags', () => {
       makeFact({ entry: nightOf('2026-05-30') }),
     ];
     expect(codes(facts)).toEqual(['reopened']);
+  });
+
+  it('marks a finish that could not be matched', () => {
+    const facts = [
+      makeFact({ entry: nightOf('2026-05-29') }),
+      makeFact({
+        summary: 'The TV was replaced.',
+        entry: nightOf('2026-05-30', { status: 'resolved' }),
+      }),
+    ];
+    expect(codes(facts)).toEqual(['maybe_finished']);
   });
 
   it('marks a check-in to a room with an unfinished guest matter', () => {

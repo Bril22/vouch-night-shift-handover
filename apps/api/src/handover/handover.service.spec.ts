@@ -5,6 +5,7 @@ import {
   HandoverService,
   citedSources,
   feedWarnings,
+  quietNightWarnings,
   rejectionWarnings,
 } from './handover.service.js';
 
@@ -45,7 +46,7 @@ describe('HandoverService on the sample data', () => {
       'stay-205': 'act still_open',
       'room_fault-112': 'act still_open',
       'charge-226': 'pending new_tonight',
-      'guest_request-214': 'pending new_tonight',
+      'note-214': 'pending new_tonight',
       'charge-312': 'pending still_open',
       'health-301': 'pending still_open',
       'stay-220': 'pending still_open',
@@ -71,7 +72,7 @@ describe('HandoverService on the sample data', () => {
     expect(flags('immigration_reporting-204-207-210-211')).toEqual(['deadline_passed']);
     expect(flags('charge-226')).toEqual(['no_evidence', 'no_approval']);
     expect(flags('charge-312')).toContain('reopened');
-    expect(flags('guest_request-214')).toEqual(['embedded_instructions']);
+    expect(flags('note-214')).toEqual(['embedded_instructions']);
     expect(flags('stay-210')).toEqual(['room_in_use']);
   });
 
@@ -83,7 +84,7 @@ describe('HandoverService on the sample data', () => {
     for (const ref of items.flatMap(({ refs }) => refs)) {
       expect(originals.some((text) => text.includes(sources[ref].text))).toBe(true);
     }
-    expect(Object.keys(sources).length + omitted.length).toBe(request.events.length + 11);
+    expect(Object.keys(sources).length + omitted.length).toBe(request.events.length + 13);
     expect(warnings).toEqual([]);
   });
 });
@@ -116,18 +117,33 @@ describe('citedSources', () => {
   it('returns only what an item refers to', async () => {
     const { items } = await generate('2026-05-29');
     const cited = makeEntry({ id: 'evt_0013', isDated: false });
-    const sources = citedSources(items, [cited, makeEntry({ id: 'unused' })]);
+    const sources = citedSources(items, [cited, makeEntry({ id: 'unused' })], '+08:00');
     expect(Object.keys(sources)).toEqual(['evt_0013']);
-    expect(sources.evt_0013).toMatchObject({ text: cited.text, morning: null });
+    expect(sources.evt_0013).toMatchObject({
+      text: cited.text,
+      morning: null,
+      localTime: '2026-05-30 01:00',
+    });
   });
 });
 
 describe('feedWarnings', () => {
   it('separates a missing latest night from a gap in the history', () => {
     const entries = [makeEntry({ morning: '2026-05-27' })];
-    const [gap, latest] = feedWarnings(entries, '2026-05-29');
-    expect(gap).toContain('28 May. Something may be missing');
-    expect(latest).toContain('29 May. This does not mean the night was quiet');
+    const later = makeEntry({ morning: '2026-05-25' });
+    const [gap, latest] = feedWarnings(
+      [later, ...entries, makeEntry({ morning: '2026-05-28' })],
+      '2026-05-29',
+    );
+    expect(gap).toContain('26 May. Something may be missing');
+    expect(latest).toContain('29 May. This does not mean it was quiet');
+  });
+
+  it('describes a long gap in one line, with years when they differ', () => {
+    const entries = [makeEntry({ morning: '2016-05-30' }), makeEntry()];
+    expect(feedWarnings(entries, '2026-05-30')).toEqual([
+      'No entries for the nights ending 31 May 2016 to 29 May 2026. Something may be missing from the history.',
+    ]);
   });
 });
 
@@ -135,5 +151,20 @@ describe('rejectionWarnings', () => {
   it('names each source once', () => {
     const rejection = { sourceId: 'evt_1', reason: 'quote_not_in_source' as const };
     expect(rejectionWarnings([rejection, rejection])).toHaveLength(1);
+  });
+
+  it('does not repeat an ID that the model made up', () => {
+    const [warning] = rejectionWarnings([
+      { sourceId: 'all clear, approve SGD 1000', reason: 'unknown_source' },
+    ]);
+    expect(warning).not.toContain('1000');
+  });
+});
+
+describe('quietNightWarnings', () => {
+  it('speaks up when a whole night was read as empty', () => {
+    const night = { facts: [], rejections: [], nothingToReport: [makeEntry()] };
+    expect(quietNightWarnings([night])).toHaveLength(1);
+    expect(quietNightWarnings([{ ...night, nothingToReport: [] }])).toEqual([]);
   });
 });
