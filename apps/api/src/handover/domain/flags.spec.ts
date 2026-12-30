@@ -64,6 +64,13 @@ describe('dateFlags', () => {
     ]);
   });
 
+  it('explains a foreign word for tomorrow in English', () => {
+    const fact = { ...tomorrow, dates: [{ phrase: '明天一早', kind: 'tomorrow' as const }] };
+    expect(dateFlags(fact, nightAt('2026-05-28'))[0].message).toMatch(
+      /^"tomorrow" \(明天一早\) was written on the night ending 28 May/,
+    );
+  });
+
   it('says when every reading has passed', () => {
     const flags = dateFlags(tomorrow, nightAt('2026-05-30'));
     expect(flags.map(({ code }) => code)).toEqual(['ambiguous_date', 'date_passed']);

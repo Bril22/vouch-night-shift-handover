@@ -62,6 +62,7 @@ export type NightReading = z.infer<typeof nightReadingSchema>;
 
 export interface Fact {
   entry: Entry;
+  status: string | null;
   summary: string;
   subject: string;
   isVerified: boolean;

@@ -49,6 +49,7 @@ describe('unsupportedTerms', () => {
     ]);
     expect(unsupportedTerms('Ahmed Khan was drunk.', entry)).toEqual(['Khan']);
     expect(unsupportedTerms('Ahmed was drunk.', entry, ['Ahmed'])).toEqual(['Ahmed']);
+    expect(unsupportedTerms('He leaves "tomorrow" Friday.', entry)).toEqual(['Friday']);
   });
 
   it.each([
@@ -181,6 +182,28 @@ describe('groundNight', () => {
       ['embedded_instructions'],
       ['embedded_instructions'],
     ]);
+  });
+
+  it('gives an open status to the unfinished part of an entry, not to a clear fix in it', () => {
+    const open = { effect: 'opens' } as const;
+    const fixed = { effect: 'resolves' } as const;
+    const statusesOf = (status: string, ...facts: Partial<FactReading>[]) =>
+      groundNight([{ ...entry, status }], {
+        entries: [
+          {
+            sourceId: entry.id,
+            facts: facts.map((fact) => makeReading({ quote: 'Card declined', ...fact })),
+          },
+        ],
+      }).facts.map((fact) => fact.status);
+
+    expect(statusesOf('unresolved', fixed, open)).toEqual([null, 'unresolved']);
+    expect(statusesOf('unresolved', fixed)).toEqual(['unresolved']);
+    expect(statusesOf('resolved', fixed, open)).toEqual(['resolved', 'resolved']);
+    const kept = ['unresolved', 'unresolved'];
+    expect(statusesOf('unresolved', { effect: 'info' }, open)).toEqual(kept);
+    expect(statusesOf('unresolved', { ...fixed, gaps: ['unverified_claim'] }, open)).toEqual(kept);
+    expect(statusesOf('unresolved', fixed, { ...open, quote: 'Invented words' })).toEqual(kept);
   });
 
   it('keeps a subject only when the checked summary names it', () => {

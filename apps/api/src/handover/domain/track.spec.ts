@@ -5,6 +5,7 @@ import {
   contradictsStatus,
   findUnfinishedStays,
   hasOtherGuest,
+  isAside,
   isClosedStatus,
   isInstruction,
   isSameGuest,
@@ -45,6 +46,16 @@ describe('signalOf', () => {
     ['info', 'info'],
   ] as const)('reads free text that "%s" as %s', (effect, signal) => {
     expect(signalOf(makeFact({ effect, entry: proseNight('2026-05-28') }))).toBe(signal);
+  });
+});
+
+describe('isAside', () => {
+  it('finds a fix written inside an entry that stays open', () => {
+    const fix = makeFact({ effect: 'resolves', status: null, entry: { status: 'unresolved' } });
+    expect(isAside(fix)).toBe(true);
+    expect(signalOf(fix)).toBe('closed');
+    expect(isAside(makeFact())).toBe(false);
+    expect(isAside(makeFact({ entry: proseNight('2026-05-28') }))).toBe(false);
   });
 });
 

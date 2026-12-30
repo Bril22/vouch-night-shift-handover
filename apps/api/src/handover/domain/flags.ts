@@ -78,9 +78,11 @@ export function dateFlags(fact: Fact, { morning, offset }: Night): Flag[] {
 
   for (const { mention, dates } of resolved.filter((found) => found.dates.length > 1)) {
     const night = `the night ending ${formatDay(fact.entry.morning)}`;
+    const isForeign = mention.kind === 'tomorrow' && !/tomorrow/i.test(mention.phrase);
+    const words = isForeign ? `"tomorrow" (${mention.phrase})` : `"${mention.phrase}"`;
     flags.push({
       code: 'ambiguous_date',
-      message: `"${mention.phrase}" was written on ${night}, so it can mean ${listDates(dates)}.`,
+      message: `${words} was written on ${night}, so it can mean ${listDates(dates)}.`,
     });
   }
 
@@ -121,7 +123,7 @@ export function roomLabel(rooms: string[]): string {
 }
 
 function statusFlag(fact: Fact): Flag | null {
-  const { status } = fact.entry;
+  const { status } = fact;
   if (status === null || !contradictsStatus(fact)) return null;
   const reading = isClosedStatus(status) ? 'unfinished' : 'finished';
   return {

@@ -106,7 +106,7 @@ export function knownWords(source: string): Set<string> {
 export function containsToken(source: string, token: string): boolean {
   if (token === '') return false;
   const pattern = new RegExp(
-    `(?<![A-Za-z\\d])${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z\\d])`,
+    `(?:(?<![A-Za-z\\d])|(?<![A-Za-z])(?:room|rm|r))${token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![A-Za-z\\d])`,
     'i',
   );
   return pattern.test(source);

@@ -133,7 +133,7 @@
       "flags": [
         {
           "code": "ambiguous_date",
-          "message": "\"明天一早\" was written on the night ending 28 May, so it can mean 28 May or 29 May."
+          "message": "\"tomorrow\" (明天一早) was written on the night ending 28 May, so it can mean 28 May or 29 May."
         },
         {
           "code": "date_passed",

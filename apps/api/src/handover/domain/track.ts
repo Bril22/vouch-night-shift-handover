@@ -30,17 +30,21 @@ export function isInstruction({ gaps }: Fact): boolean {
   return gaps.includes('embedded_instructions');
 }
 
-export function contradictsStatus({ entry, effect, isVerified }: Fact): boolean {
-  if (entry.status === null || !isVerified) return false;
-  return isClosedStatus(entry.status)
+export function isAside({ status, entry }: Fact): boolean {
+  return status === null && entry.status !== null;
+}
+
+export function contradictsStatus({ status, effect, isVerified }: Fact): boolean {
+  if (status === null || !isVerified) return false;
+  return isClosedStatus(status)
     ? effect === 'opens' || effect === 'continues'
     : effect === 'resolves';
 }
 
 export function signalOf(fact: Fact): Signal {
-  const { entry, effect } = fact;
+  const { status, effect } = fact;
   if (contradictsStatus(fact)) return 'open';
-  if (entry.status !== null) return isClosedStatus(entry.status) ? 'closed' : 'open';
+  if (status !== null) return isClosedStatus(status) ? 'closed' : 'open';
   if (isInstruction(fact)) return 'open';
   if (effect === 'resolves') return 'closed';
   return effect === 'info' ? 'info' : 'open';

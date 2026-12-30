@@ -1,5 +1,6 @@
+import type { Entry } from './entry.js';
 import type { Fact, Topic } from './fact.js';
-import { hasOtherGuest, signalOf } from './track.js';
+import { hasOtherGuest, isAside, signalOf } from './track.js';
 import { countShared, hasSubject } from './words.js';
 
 export interface Report {
@@ -105,7 +106,9 @@ function reopen(matter: Matter, fact: Fact): void {
 }
 
 function addSettledFact(matters: Matter[], fact: Fact): void {
-  const open = reportsFor(fact, matters, { anyTopic: true }).filter(isOpen);
+  const open = reportsFor(fact, matters, { anyTopic: true })
+    .filter(isOpen)
+    .filter(({ report }) => !isAside(fact) || !isReportedIn(fact.entry, report));
   const matches = bestMatches(fact, open);
   const owners = new Set(matches.map(({ matter }) => matter));
   const [owner] = owners;
@@ -139,6 +142,10 @@ function closeReports(matter: Matter, matches: Match[], closing: Fact): boolean 
 
 const isOpen = ({ report }: Match) => !report.isClosed;
 
+function isReportedIn(entry: Entry, { facts }: Report): boolean {
+  return facts.some((fact) => fact.entry.id === entry.id);
+}
+
 function reportsFor(fact: Fact, matters: Matter[], { anyTopic = false } = {}): Match[] {
   return matters
     .filter(({ facts }) => !facts.some(({ entry }) => hasOtherGuest(entry, fact.entry)))
@@ -156,7 +163,7 @@ function bestMatches(fact: Fact, candidates: Match[]): Match[] {
 
 function similarity(fact: Fact, { facts }: Report): number {
   if (facts[0].topic !== fact.topic) return 0;
-  if (!MIXED_TOPICS.has(fact.topic)) return 1;
+  if (!MIXED_TOPICS.has(fact.topic)) return isAside(fact) ? 0 : 1;
   return countShared(facts.map(({ subject }) => subject).join(' '), fact.subject);
 }
 

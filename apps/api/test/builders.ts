@@ -42,6 +42,7 @@ export function makeFact({
   const source = makeEntry(entry);
   return {
     entry: source,
+    status: source.status,
     summary: 'The aircon is not cooling.',
     subject: 'aircon',
     isVerified: true,

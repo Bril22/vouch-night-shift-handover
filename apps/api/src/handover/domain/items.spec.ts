@@ -152,4 +152,20 @@ describe('buildItems', () => {
     expect(decided.map(({ item }) => item.refs[0])).toEqual(['act', 'pending', 'fyi']);
     expect(closedEarlier.map(({ id }) => id)).toEqual(['evt_2026-05-27']);
   });
+
+  it('shows a fix from an open entry as news, without a false warning', () => {
+    const entry = nightOf('2026-05-30', { id: 'evt_scanner', room: null });
+    const [backlog, scanner] = items([
+      makeFact({ topic: 'immigration_reporting', summary: 'Passports are missing.', entry }),
+      makeFact({
+        topic: 'equipment_fault',
+        summary: 'The scanner is back online.',
+        effect: 'resolves',
+        status: null,
+        entry,
+      }),
+    ]);
+    expect(backlog).toMatchObject({ priority: 'act', state: 'new_tonight' });
+    expect(scanner).toMatchObject({ priority: 'fyi', state: 'new_tonight', flags: [] });
+  });
 });

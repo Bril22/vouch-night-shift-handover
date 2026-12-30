@@ -62,6 +62,9 @@ describe('containsToken', () => {
   it('matches whole room names only', () => {
     expect(containsToken('12A aircon dead', '12a')).toBe(true);
     expect(containsToken('208房', '208')).toBe(true);
+    expect(containsToken('rm208 and R209, room210', '208')).toBe(true);
+    expect(containsToken('rm208 and R209, room210', '209')).toBe(true);
+    expect(containsToken('floor208', '208')).toBe(false);
     expect(containsToken('room 2080', '208')).toBe(false);
     expect(containsToken('room 208', '')).toBe(false);
   });

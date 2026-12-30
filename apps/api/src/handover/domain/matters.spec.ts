@@ -1,4 +1,4 @@
-import { makeFact, nightOf, proseNight } from '../../../test/builders.js';
+import { makeEntry, makeFact, nightOf, proseNight } from '../../../test/builders.js';
 import type { Fact } from './fact.js';
 import { splitMatters } from './matters.js';
 
@@ -92,6 +92,43 @@ describe('splitMatters', () => {
       outline(...open, finish(3, '', { ...deposit, guest })).map(({ closedOn }) => closedOn);
     expect(closed()).toEqual([null, null]);
     expect(closed('Ben')).toEqual([null, NIGHTS[3]]);
+  });
+
+  describe('a fix written inside an entry that stays open', () => {
+    const aside = (subject: string, change: Change = {}) => ({
+      ...finish(3, subject, change),
+      entry: makeEntry(nightOf(NIGHTS[3], { id: 'evt_both', status: 'unresolved' })),
+      status: null,
+    });
+
+    it('closes the same broken thing, and nothing else', () => {
+      const [aircon, tv] = split(report(1, 'aircon'), report(1, 'TV'), aside('aircon'));
+      expect(aircon.closedOn).toBe(NIGHTS[3]);
+      expect(tv.closedOn).toBeNull();
+    });
+
+    it.each(['water_leak', 'deposit', 'immigration_reporting', 'locked_belongings'] as const)(
+      'only casts doubt on an open "%s" matter',
+      (topic) => {
+        const [matter] = outline(report(1, 'pipe', { topic }), aside('pipe', { topic }));
+        expect(matter).toMatchObject({ closedOn: null, isDoubtful: true });
+      },
+    );
+
+    it.each(['aircon', 'mattress'])('leaves the "%s" problem in its own entry alone', (subject) => {
+      const fix = aside('aircon');
+      const problem = { ...fix, subject, effect: 'opens', status: 'unresolved' } as const;
+      expect(outline(problem, fix)).toEqual([
+        { subject, openedOn: NIGHTS[3], closedOn: null, isDoubtful: false },
+        { subject: 'aircon', openedOn: null, closedOn: null, isDoubtful: false },
+      ]);
+    });
+  });
+
+  it('closes a problem that a resolved entry reports and fixes', () => {
+    const entry = nightOf(NIGHTS[3], { id: 'evt_done', status: 'resolved' });
+    const [matter] = split(makeFact({ entry, effect: 'opens' }), makeFact({ entry }));
+    expect(matter.closedOn).toBe(NIGHTS[3]);
   });
 
   it('says a problem came back only when it is the same problem', () => {

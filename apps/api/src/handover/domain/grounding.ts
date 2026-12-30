@@ -9,6 +9,7 @@ import {
   normalize,
   numbersIn,
 } from './lexicon.js';
+import { isClosedStatus } from './track.js';
 import { isNamedIn } from './words.js';
 
 export type RejectionReason =
@@ -33,7 +34,7 @@ export interface GroundedNight {
 }
 
 const CAPITALIZED_WORD = /\p{Lu}[\p{Script=Latin}\d]+/gu;
-const SENTENCE_START = /(?:^|[.!?:"]\s*)$/;
+const SENTENCE_START = /(?:^|[.!?:]\s*|")$/;
 const LOOKS_INFORMATIVE =
   /\d{2,}|\b(?:ambulance|police|fire|smoke|collaps|unconscious|injur|bleed|assault|fight|theft|stole|flood|leak|emergency)|报警|警察|救护车|着火|冒烟|漏水|受伤|晕倒/i;
 const LONG_NOTE = 200;
@@ -90,6 +91,7 @@ function originalText(entry: Entry): Fact {
   const hasText = entry.text.trim() !== '';
   return {
     entry,
+    status: entry.status,
     summary: hasText ? entry.text : 'This entry has no description.',
     subject: '',
     isVerified: false,
@@ -133,6 +135,7 @@ function groundFact(
 
   const fact: Fact = {
     entry,
+    status: entry.status,
     summary: isVerified ? reading.summary.trim() : entry.text,
     subject: isVerified && isNamedIn(reading.subject, reading.summary) ? reading.subject : '',
     isVerified,
@@ -145,6 +148,19 @@ function groundFact(
     gaps: [...new Set(reading.gaps)],
   };
   return { fact, reasons };
+}
+
+function isUnfinished({ isVerified, effect }: Fact): boolean {
+  return isVerified && (effect === 'opens' || effect === 'continues');
+}
+
+function isClearlyDone({ isVerified, effect, gaps }: Fact): boolean {
+  return isVerified && effect === 'resolves' && gaps.length === 0;
+}
+
+function keepOpenStatusOnUnfinished(facts: Fact[], { status }: Entry): Fact[] {
+  if (status === null || isClosedStatus(status) || !facts.some(isUnfinished)) return facts;
+  return facts.map((fact) => (isClearlyDone(fact) ? { ...fact, status: null } : fact));
 }
 
 function mayBeEmpty({ kind, text }: Entry): boolean {
@@ -172,15 +188,17 @@ export function groundNight(entries: Entry[], reading: NightReading): GroundedNi
       night.facts.push(originalText(entry));
       night.rejections.push({ sourceId: entry.id, reason: 'entry_not_read' });
     }
+    const grounded: Fact[] = [];
     for (const factReading of facts) {
       const isUntrustedUpdate = hasInstructions && factReading.effect !== 'opens';
       const gaps = isUntrustedUpdate ? [...factReading.gaps, INSTRUCTIONS] : factReading.gaps;
       const { fact, reasons } = groundFact({ ...factReading, gaps }, entry);
-      night.facts.push(fact);
+      grounded.push(fact);
       night.rejections.push(
         ...[...new Set(reasons)].map((reason) => ({ sourceId: entry.id, reason })),
       );
     }
+    night.facts.push(...keepOpenStatusOnUnfinished(grounded, entry));
   }
   return night;
 }
