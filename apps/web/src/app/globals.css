@@ -1,0 +1,171 @@
+:root {
+  --text: #1c2024;
+  --muted: #5b6570;
+  --line: #d9dee3;
+  --surface: #ffffff;
+  --page: #f5f6f8;
+  --act: #b42318;
+  --pending: #8a5a00;
+  --fyi: #47525d;
+  --focus: #1d5fd1;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font:
+    16px/1.5 system-ui,
+    sans-serif;
+}
+
+main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 64px;
+}
+
+h1 {
+  margin: 0 0 12px;
+  font-size: 1.5rem;
+}
+
+h2 {
+  margin: 16px 0 4px;
+  font-size: 1.25rem;
+}
+
+h3,
+.section > summary {
+  margin: 24px 0 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+summary {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+select,
+button {
+  min-height: 40px;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+}
+
+button {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--surface);
+  cursor: pointer;
+}
+
+.status {
+  min-height: 1.5em;
+  color: var(--muted);
+}
+
+.summary {
+  margin: 0;
+  font-weight: 600;
+}
+
+.cards,
+.flags,
+.warnings,
+.evidence ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  margin-bottom: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--fyi);
+  border-radius: 6px;
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+
+.card-act {
+  border-left-color: var(--act);
+}
+
+.card-pending {
+  border-left-color: var(--pending);
+}
+
+.card-text,
+.card-action {
+  margin: 4px 0;
+}
+
+.state,
+.source-meta,
+.request-id,
+.omitted {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.flags li {
+  color: var(--pending);
+  font-size: 0.92rem;
+}
+
+.flags li::before {
+  content: 'Check: ';
+  font-weight: 700;
+}
+
+.warnings,
+.failure {
+  margin: 12px 0;
+  padding: 10px 14px;
+  border: 1px solid var(--act);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.evidence {
+  margin-top: 6px;
+  font-size: 0.92rem;
+}
+
+.source-meta {
+  margin: 10px 0 2px;
+}
+
+blockquote {
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: var(--page);
+  white-space: pre-wrap;
+}
+
+.omitted {
+  margin-top: 24px;
+}

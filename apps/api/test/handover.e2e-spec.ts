@@ -37,6 +37,13 @@ describe('POST /handover', () => {
     expect(response.body.requestId).toBe(response.headers['x-request-id']);
   });
 
+  it('still matches the response the page is tested with', async () => {
+    const { body } = await post(sampleRequest('2026-05-30'));
+    await expect(
+      `${JSON.stringify({ ...body, requestId: 'request-1' }, null, 2)}\n`,
+    ).toMatchFileSnapshot('../../web/test/fixtures/handover.json');
+  });
+
   it('warns about an empty feed', async () => {
     const response = await post({ ...sampleRequest('2026-05-30'), events: [], proseText: '' });
     expect(response.status).toBe(200);
