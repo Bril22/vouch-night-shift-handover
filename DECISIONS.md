@@ -21,8 +21,9 @@
 ## Reconciliation across nights
 
 - A night is named after the morning it ends, 07:00 at the hotel included. File order is ignored and later entries are excluded.
-- Entries about the same topic and room form one thread. State is kept per room, so submitting one passport cannot close the other three.
-- One room can hold several open matters. A closing entry only closes the matter it is about. If that is unclear, the item stays open with a flag.
+- Entries are linked by topic, room and subject, such as the aircon in 112. Claude names the subject, and code only accepts it if the checked summary names it too.
+- Every matter has its own dates and state. Submitting one passport cannot close the other three, and a new TV fault does not inherit the date of an old aircon fault.
+- A closing entry closes the matter it fits best. If it fits none or several, the item stays open with a flag.
 - "I assume it is fixed" does not close anything. Neither does a note about another guest, or a "resolved" status whose own text says otherwise.
 - A settled matter that comes back is new tonight and flagged as reopened. The 312 no-show charge is the example.
 - An entry without a room is never linked by guesswork.
@@ -39,19 +40,21 @@
 
 ## Where AI helped
 
-Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: a second session that had not written the code was asked to break it, and found 12 problems.
+Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: a second session that had not written the code was asked to break it, twice. The first round found 12 problems. The second found that 5 of those fixes were incomplete and that they had added 8 new problems. Both rounds became tests.
 
 **One claim that was checked.** The first version assumed that one topic in one room is one problem.
 
 - **Checked against:** two faults in room 501, a toilet overflowing at 01:00 and a TV remote missing at 02:00.
 - **Command:** `pnpm --filter api exec vitest run src/handover/domain/items.spec.ts -t "two"`
 - **Result:** at commit `8647909` the handover only said "The TV remote is missing". The toilet was hidden inside the notes.
-- **Corrected in:** `2ed639e`. Both problems are now shown.
+- **Corrected in:** `2ed639e`, which showed both, and `98314e8`, which gave each problem its own history. The first fix matched problems on any shared word, so "Maintenance replaced the TV remote" could close "Toilet overflowing, maintenance not reached".
 
 ## Limits on unseen input
 
 - Free text needs a night heading with a date. Text without one is shown with this morning and marked.
-- Two matters are matched by topic, room and a shared word. Different words for the same thing leave the item open with a flag, so it fails toward showing too much.
+- Linking depends on the topic and subject Claude picks. Different words for the same thing leave the item open with a flag. Two different faults of one toilet can be closed together by "toilet fixed".
+- An invented name is caught when Claude lists it as a name, or when it stands inside a sentence. An unlisted single name at the start of a sentence is not.
+- A note that Claude calls empty is listed as not shown, with its text. It becomes an item only if it has a number or a word such as ambulance, fire or leak.
 - An event without a status, or one event ID used for two different entries, rejects the request with a clear 400.
 - Instructions hidden in a note are isolated when the model marks them. If it misses one, the quote, number and room checks still apply.
 - The cache and the rate limit live in memory, so each server instance has its own.
@@ -67,9 +70,9 @@ Claude Code wrote most of the code and tests from a plan approved before buildin
 
 ## One surprise
 
-Rejecting correct sentences was a bigger problem than catching invented ones. The first check refused "The guest in Room 208 cannot open the safe", because the Chinese note has no word "Room". A check that is too strict pushes managers back to untranslated notes, so it now understands Chinese numbers and weekdays, ordinals and room lists.
+Rejecting correct sentences was a bigger problem than catching invented ones. The first check refused "The guest in Room 208 cannot open the safe", because the Chinese note has no word "Room". A list of allowed first words was not enough either. Now Claude lists the names it used and code checks those, along with every number. A check that is too strict pushes managers back to untranslated notes.
 
 ## Unfinished
 
 - The handover has not been run with the real model yet. The expected results for 29 and 30 May pass in tests with hand-written readings.
-- Not deployed yet.
+- Not deployed yet. An offline Vercel build found two imports that would have failed there.

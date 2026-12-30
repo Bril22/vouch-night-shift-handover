@@ -10,7 +10,7 @@ description: Rules that stop the handover from inventing, hiding or obeying anyt
 | The model may | Only code may |
 |---|---|
 | Translate and summarize one entry | Set `state` and `priority` |
-| Choose a topic from a fixed list | Link entries across nights |
+| Choose a topic from a fixed list and name the subject | Link entries across nights |
 | Quote the exact words it used | Resolve dates and deadlines |
 | Mark a gap from a fixed list | Drop, merge or close anything |
 
@@ -19,7 +19,8 @@ description: Rules that stop the handover from inventing, hiding or obeying anyt
 1. The source ID exists in the request.
 2. The quote is a verbatim part of that source.
 3. Every number, room, amount and name in the summary appears in that source.
-4. Every input entry comes back with at least one fact, or is reported in `warnings`.
+4. The subject is named in the checked summary. Without that, the fact is not linked by subject.
+5. Every input entry comes back with at least one fact, or is reported in `warnings`.
 
 A failed check never deletes the entry. Show the original source text instead and add a warning.
 
