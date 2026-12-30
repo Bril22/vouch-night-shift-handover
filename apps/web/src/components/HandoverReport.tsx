@@ -1,13 +1,47 @@
-import { OMIT_LABELS } from '@/lib/labels';
-import type { Handover } from '@/lib/types';
+'use client';
+
+import { useState } from 'react';
+import { countStates, searchItems } from '@/lib/filters';
+import { PRIORITY_LABELS, STATE_LABELS } from '@/lib/labels';
+import type { Handover, HandoverItem, ItemState, Priority } from '@/lib/types';
 import { ActNow } from './ActNow';
-import { OtherMatters } from './OtherMatters';
-import { Summary } from './Summary';
+import { ItemTable } from './ItemTable';
+import { OmittedList } from './OmittedList';
+import { type Tab, Tabs, focusTab } from './ui/Tabs';
+
+const PRIORITIES = Object.keys(PRIORITY_LABELS) as Priority[];
+
+function tabsFor(items: HandoverItem[]): Tab<Priority>[] {
+  return PRIORITIES.map((id) => ({
+    id,
+    label: PRIORITY_LABELS[id],
+    count: items.filter(({ priority }) => priority === id).length,
+  }));
+}
+
+function describeStates(items: HandoverItem[]): string {
+  return (Object.entries(countStates(items)) as [ItemState, number][])
+    .filter(([, count]) => count > 0)
+    .map(([state, count]) => `${count} ${STATE_LABELS[state].toLowerCase()}`)
+    .join(' · ');
+}
 
 export function HandoverReport({ handover }: { handover: Handover }) {
   const { items, sources, warnings, omitted, requestId } = handover;
-  const urgent = items.filter(({ priority }) => priority === 'act');
-  const others = items.filter(({ priority }) => priority !== 'act');
+  const [tab, setTab] = useState<Priority | 'omitted'>('act');
+  const [search, setSearch] = useState('');
+
+  const openTab = (id: Priority) => {
+    setTab(id);
+    focusTab(id);
+  };
+
+  const inTab = items.filter(({ priority }) => priority === tab);
+  const foundElsewhere = search
+    ? tabsFor(searchItems(items, sources, search)).filter(
+        ({ id, count }) => id !== tab && count > 0,
+      )
+    : [];
 
   return (
     <article>
@@ -18,29 +52,37 @@ export function HandoverReport({ handover }: { handover: Handover }) {
           ))}
         </ul>
       )}
-      {items.length > 0 ? (
+      {items.length === 0 ? (
         <>
-          <Summary items={items} />
-          <ActNow items={urgent} sources={sources} />
-          {others.length > 0 && <OtherMatters items={others} sources={sources} />}
+          <p>There is nothing to show. This is not an all clear.</p>
+          {omitted.length > 0 && <OmittedList omitted={omitted} />}
         </>
       ) : (
-        <p>There is nothing to show. This is not an all clear.</p>
+        <>
+          <p className="muted overview">{describeStates(items)}</p>
+          <Tabs
+            label="Handover"
+            tabs={[...tabsFor(items), { id: 'omitted', label: 'Not shown', count: omitted.length }]}
+            selected={tab}
+            onSelect={setTab}
+          >
+            {tab === 'act' && <ActNow items={inTab} sources={sources} />}
+            {tab === 'omitted' && <OmittedList omitted={omitted} />}
+            {(tab === 'pending' || tab === 'fyi') && (
+              <ItemTable
+                key={tab}
+                items={inTab}
+                sources={sources}
+                search={search}
+                foundElsewhere={foundElsewhere}
+                onSearch={setSearch}
+                onOpenTab={openTab}
+              />
+            )}
+          </Tabs>
+        </>
       )}
-      {omitted.length > 0 && (
-        <details className="omitted">
-          <summary>{omitted.length} entries not shown, and why</summary>
-          <ul>
-            {omitted.map(({ sourceId, reason, text }) => (
-              <li key={`${sourceId}-${reason}`}>
-                {sourceId}: {OMIT_LABELS[reason]}
-                {text && <blockquote>{text}</blockquote>}
-              </li>
-            ))}
-          </ul>
-        </details>
-      )}
-      <p className="muted">Request {requestId}</p>
+      <p className="muted request">Request {requestId}</p>
     </article>
   );
 }

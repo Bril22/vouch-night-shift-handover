@@ -7,7 +7,7 @@ import { formatMorning } from '@/lib/mornings';
 import type { NightInput } from '@/lib/types';
 import { HandoverReport } from './HandoverReport';
 import { HandoverSkeleton } from './HandoverSkeleton';
-import { SelectField } from './ui/SelectField';
+import { Dropdown } from './ui/Dropdown';
 
 interface Props {
   input: NightInput;
@@ -25,13 +25,18 @@ export function HandoverPage({ input, mornings }: Props) {
           <p className="muted">Night-shift handover</p>
           <h1>{input.hotel.name}</h1>
         </div>
-        <SelectField
-          label="Morning"
-          value={morning}
-          options={mornings.map((value) => ({ value, label: formatMorning(value) }))}
-          onChange={setMorning}
-        />
+        {mornings.length > 0 && (
+          <Dropdown
+            label="Morning"
+            value={morning}
+            options={mornings.map((value) => ({ value, label: formatMorning(value) }))}
+            onChange={setMorning}
+          />
+        )}
       </header>
+      {mornings.length === 0 && (
+        <p className="notice">There are no nights to show. This is not an all clear.</p>
+      )}
       {isFetching && <HandoverSkeleton />}
       {error && !isFetching && <LoadFailure error={error} onRetry={() => void refetch()} />}
       {data && !isFetching && <HandoverReport key={morning} handover={data} />}

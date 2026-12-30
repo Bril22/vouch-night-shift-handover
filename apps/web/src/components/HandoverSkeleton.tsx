@@ -1,4 +1,5 @@
 const CARDS = ['first', 'second', 'third'];
+const TABS = [...CARDS, 'fourth'];
 
 export function HandoverSkeleton() {
   return (
@@ -7,9 +8,9 @@ export function HandoverSkeleton() {
         Reading the night logs. This can take up to a minute.
       </p>
       <div aria-hidden="true">
-        <div className="tiles">
-          {CARDS.map((card) => (
-            <div key={card} className="tile skeleton skeleton-tile" />
+        <div className="tabs">
+          {TABS.map((tab) => (
+            <div key={tab} className="skeleton skeleton-tab" />
           ))}
         </div>
         {CARDS.map((card) => (

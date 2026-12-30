@@ -1,28 +1,21 @@
-import type { HandoverItem, Source } from '@/lib/types';
-import { Evidence } from './Evidence';
+import type { HandoverItem } from '@/lib/types';
 
-interface Props {
-  item: HandoverItem;
-  sources: Record<string, Source>;
-}
-
-export function ItemBody({ item, sources }: Props) {
+export function ItemBody({ item: { text, action, flags } }: { item: HandoverItem }) {
   return (
     <>
-      <p className="item-text">{item.text}</p>
-      {item.action && (
+      <p className="item-text">{text}</p>
+      {action && (
         <p className="next-step">
-          <strong>Next:</strong> {item.action}
+          <strong>Next:</strong> {action}
         </p>
       )}
-      {item.flags.length > 0 && (
+      {flags.length > 0 && (
         <ul className="flags" aria-label="Check before acting">
-          {item.flags.map(({ message }) => (
+          {flags.map(({ message }) => (
             <li key={message}>{message}</li>
           ))}
         </ul>
       )}
-      <Evidence item={item} sources={sources} />
     </>
   );
 }

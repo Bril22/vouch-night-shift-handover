@@ -1,27 +1,19 @@
 import { sampleHandover } from '../../test/handover';
-import { NO_FILTER, countStates, filterItems, paginate } from './filters';
+import { countStates, paginate, searchItems } from './filters';
 
 const { items, sources } = sampleHandover;
-const idsFor = (change: Partial<typeof NO_FILTER>) =>
-  filterItems(items, sources, { ...NO_FILTER, ...change }).map(({ id }) => id);
+const idsFor = (search: string) => searchItems(items, sources, search).map(({ id }) => id);
 
-describe('filterItems', () => {
-  it('shows everything without a filter', () => {
-    expect(idsFor({})).toHaveLength(items.length);
+describe('searchItems', () => {
+  it('shows everything without a search', () => {
+    expect(idsFor(' ')).toHaveLength(items.length);
   });
 
   it('finds rooms, guests and words in the original notes', () => {
-    expect(idsFor({ search: '309 deposit' })).toEqual(['deposit-309']);
-    expect(idsFor({ search: 'SARAH wong' })).toEqual(['room_fault-112']);
-    expect(idsFor({ search: '保险箱' })).toEqual(['locked_belongings-208']);
-    expect(idsFor({ search: 'no such thing' })).toEqual([]);
-  });
-
-  it('combines priority and state', () => {
-    expect(idsFor({ priority: 'pending', state: 'new_tonight' })).toEqual([
-      'charge-226',
-      'note-214',
-    ]);
+    expect(idsFor('309 deposit')).toEqual(['deposit-309']);
+    expect(idsFor('SARAH wong')).toEqual(['room_fault-112']);
+    expect(idsFor('保险箱')).toEqual(['locked_belongings-208']);
+    expect(idsFor('no such thing')).toEqual([]);
   });
 });
 

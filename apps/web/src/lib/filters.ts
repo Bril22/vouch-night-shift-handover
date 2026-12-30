@@ -1,10 +1,4 @@
-import type { HandoverItem, ItemState, Priority, Source } from './types';
-
-export interface ItemFilter {
-  search: string;
-  priority: Priority | 'all';
-  state: ItemState | 'all';
-}
+import type { HandoverItem, ItemState, Source } from './types';
 
 export interface PageOf<T> {
   rows: T[];
@@ -12,17 +6,13 @@ export interface PageOf<T> {
   pageCount: number;
 }
 
-export const NO_FILTER: ItemFilter = { search: '', priority: 'all', state: 'all' };
-
-export function filterItems(
+export function searchItems(
   items: HandoverItem[],
   sources: Record<string, Source>,
-  { search, priority, state }: ItemFilter,
+  search: string,
 ): HandoverItem[] {
   const words = search.toLowerCase().split(/\s+/).filter(Boolean);
   return items.filter((item) => {
-    if (priority !== 'all' && item.priority !== priority) return false;
-    if (state !== 'all' && item.state !== state) return false;
     const text = searchableText(item, sources);
     return words.every((word) => text.includes(word));
   });

@@ -17,10 +17,15 @@ const input: NightInput = {
   events: [],
   proseText: '',
 };
-const renderPage = () =>
-  render(<HandoverPage input={input} mornings={['2026-05-30', '2026-05-29']} />, {
+const renderPage = (mornings = ['2026-05-30', '2026-05-29']) =>
+  render(<HandoverPage input={input} mornings={mornings} />, {
     wrapper: createWrapper(),
   });
+
+async function chooseMorning(name: string) {
+  await userEvent.click(screen.getByRole('combobox', { name: 'Morning' }));
+  await userEvent.click(screen.getByRole('option', { name }));
+}
 
 describe('HandoverPage', () => {
   beforeEach(() => {
@@ -31,7 +36,7 @@ describe('HandoverPage', () => {
     fetchMock.mockResolvedValue(sampleHandover);
     renderPage();
     expect(screen.getByRole('status')).toHaveTextContent('Reading the night logs');
-    expect(await screen.findByRole('heading', { name: 'Act now' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: /Act now/ })).toBeInTheDocument();
     expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(input, '2026-05-30', expect.any(AbortSignal));
   });
@@ -42,7 +47,7 @@ describe('HandoverPage', () => {
     renderPage();
     expect(await screen.findByRole('alert')).toHaveTextContent('Try again later.Request r1');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { name: 'Act now' })).toBeInTheDocument();
+    expect(await screen.findByRole('tab', { name: /Act now/ })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
@@ -57,9 +62,29 @@ describe('HandoverPage', () => {
     fetchMock.mockResolvedValueOnce(sampleHandover);
     fetchMock.mockReturnValueOnce(new Promise(() => {}));
     renderPage();
-    await screen.findByRole('heading', { name: 'Act now' });
-    await userEvent.selectOptions(screen.getByLabelText('Morning'), '2026-05-29');
+    await screen.findByRole('tab', { name: /Act now/ });
+    await chooseMorning('Fri, 29 May 2026');
     expect(screen.getByRole('status')).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Act now' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Act now/ })).not.toBeInTheDocument();
+  });
+
+  it('opens every morning on what needs action, without an old search', async () => {
+    fetchMock.mockResolvedValue(sampleHandover);
+    renderPage();
+    await screen.findByRole('tab', { name: /Act now/ });
+    await chooseMorning('Fri, 29 May 2026');
+    await userEvent.click(await screen.findByRole('tab', { name: /Pending/ }));
+    await userEvent.type(screen.getByLabelText('Search'), '309');
+    await chooseMorning('Sat, 30 May 2026');
+    expect(screen.getByRole('tab', { selected: true })).toHaveTextContent('Act now');
+    await userEvent.click(screen.getByRole('tab', { name: /Pending/ }));
+    expect(screen.getByLabelText('Search')).toHaveValue('');
+  });
+
+  it('does not look like a quiet night when there are no nights', () => {
+    renderPage([]);
+    expect(screen.getByText(/not an all clear/)).toBeVisible();
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

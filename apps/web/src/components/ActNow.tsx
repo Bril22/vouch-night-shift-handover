@@ -1,4 +1,5 @@
 import type { HandoverItem, Source } from '@/lib/types';
+import { Evidence } from './Evidence';
 import { ItemBody } from './ItemBody';
 import { StateBadge } from './StateBadge';
 
@@ -8,18 +9,18 @@ interface Props {
 }
 
 export function ActNow({ items, sources }: Props) {
+  if (items.length === 0) return <p>Nothing in these logs needs action first.</p>;
   return (
-    <section aria-labelledby="act-now">
-      <h2 id="act-now">Act now</h2>
-      {items.length === 0 && <p className="muted">Nothing in these logs needs action first.</p>}
-      <ul className="cards">
-        {items.map((item) => (
-          <li key={item.id} className="card card-act">
+    <ul>
+      {items.map((item) => (
+        <li key={item.id} className="card card-act">
+          <div className="card-head">
             <StateBadge state={item.state} />
-            <ItemBody item={item} sources={sources} />
-          </li>
-        ))}
-      </ul>
-    </section>
+            <Evidence item={item} sources={sources} />
+          </div>
+          <ItemBody item={item} />
+        </li>
+      ))}
+    </ul>
   );
 }

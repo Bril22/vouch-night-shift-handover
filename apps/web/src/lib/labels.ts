@@ -14,11 +14,11 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 };
 
 export const OMIT_LABELS: Record<OmitReason, string> = {
-  after_cutoff: 'happened after 07:00 on this morning',
-  duplicate: 'sent twice',
-  introduction: 'introduction of the log',
-  nothing_to_report: 'nothing to report',
-  closed_on_earlier_night: 'routine, closed on an earlier night',
+  closed_on_earlier_night: 'Routine, closed on an earlier night',
+  nothing_to_report: 'Nothing to report',
+  duplicate: 'Sent twice',
+  introduction: 'Introduction of the log',
+  after_cutoff: 'Happened after 07:00 on this morning',
 };
 
 export function describeSource(source: Source): string {
