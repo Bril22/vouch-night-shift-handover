@@ -12,7 +12,9 @@ const read = (change: Partial<FactReading>, source = entry) =>
     entries: [
       {
         sourceId: source.id,
-        facts: [makeReading({ quote: 'Card declined', summary: 'The card was declined.', ...change })],
+        facts: [
+          makeReading({ quote: 'Card declined', summary: 'The card was declined.', ...change }),
+        ],
       },
     ],
   });
@@ -86,7 +88,11 @@ describe('groundNight', () => {
   });
 
   it('uses the room of the event, and only written rooms for free text', () => {
-    const prose = makeEntry({ kind: 'prose', room: null, text: 'Card declined in 502, moved from 503.' });
+    const prose = makeEntry({
+      kind: 'prose',
+      room: null,
+      text: 'Card declined in 502, moved from 503.',
+    });
     expect(read({ rooms: ['999'] }).facts[0].rooms).toEqual(['501']);
     expect(read({ rooms: ['502', '999'] }, prose).facts[0].rooms).toEqual(['502']);
   });

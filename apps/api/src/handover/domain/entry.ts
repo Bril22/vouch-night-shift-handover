@@ -14,10 +14,7 @@ export interface Entry {
 }
 
 export type OmitReason =
-  | 'after_cutoff'
-  | 'duplicate'
-  | 'nothing_to_report'
-  | 'closed_on_earlier_night';
+  'after_cutoff' | 'duplicate' | 'nothing_to_report' | 'closed_on_earlier_night';
 
 export interface OmittedEntry {
   sourceId: string;
