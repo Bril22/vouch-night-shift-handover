@@ -1,6 +1,6 @@
 # Decisions
 
-**Time.** Started 30 December 2026 at 10:39 (Jakarta). The finish time and the unfinished work are at the end.
+**Time.** Started 30 December 2026 at 10:39 (Jakarta). The API and a first working page were committed by 12:00, about 1 hour 20 minutes in. The work then ran past two hours, to about 13:00, for the API contract, security, the page redesign and the fixes from two reviews. Real model runs and deployment are not included.
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 
@@ -75,4 +75,4 @@ Rejecting correct sentences was a bigger problem than catching invented ones. Th
 ## Unfinished
 
 - The handover has not been run with the real model yet. The expected results for 29 and 30 May pass in tests with hand-written readings.
-- Not deployed yet. An offline Vercel build found two imports that would have failed there.
+- Not deployed yet. A local Vercel build found two imports that would have stopped the deployment and a docs page without its files. Both are fixed, and the built bundle was started and tested on this machine.
