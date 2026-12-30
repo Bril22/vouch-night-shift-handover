@@ -1,0 +1,40 @@
+import { makeFact } from '../../../test/builders.js';
+import type { Topic } from './fact.js';
+import { decidePriority } from './priority.js';
+import type { State } from './progress.js';
+
+const open = (topic: Topic, state: State = 'still_open') => ({
+  isOpen: true,
+  state,
+  latest: makeFact({ topic }),
+});
+
+describe('decidePriority', () => {
+  it.each(['immigration_reporting', 'water_leak', 'security', 'locked_belongings'] as const)(
+    'acts on open %s',
+    (topic) => {
+      expect(decidePriority(open(topic), false, []).priority).toBe('act');
+    },
+  );
+
+  it('acts on an unwell guest on the first morning only', () => {
+    expect(decidePriority(open('health', 'new_tonight'), false, []).priority).toBe('act');
+    expect(decidePriority(open('health'), false, []).priority).toBe('pending');
+  });
+
+  it('acts on what is due this morning', () => {
+    expect(decidePriority(open('deposit'), true, [])).toEqual({
+      priority: 'act',
+      reason: 'due_this_morning',
+    });
+    expect(decidePriority(open('deposit'), false, []).priority).toBe('pending');
+  });
+
+  it('files closed matters as information, unless the log contradicts itself', () => {
+    const closed = { ...open('water_leak'), isOpen: false };
+    expect(decidePriority(closed, true, []).priority).toBe('fyi');
+    expect(decidePriority(closed, false, [{ code: 'status_mismatch', message: '' }]).priority).toBe(
+      'pending',
+    );
+  });
+});

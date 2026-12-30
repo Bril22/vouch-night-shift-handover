@@ -32,9 +32,10 @@ export function makeReading(change: Partial<FactReading> = {}): FactReading {
   };
 }
 
-export function makeFact(
-  { entry, ...change }: Partial<Omit<Fact, 'entry'>> & { entry?: Partial<Entry> } = {},
-): Fact {
+export function makeFact({
+  entry,
+  ...change
+}: Partial<Omit<Fact, 'entry'>> & { entry?: Partial<Entry> } = {}): Fact {
   const source = makeEntry(entry);
   return {
     entry: source,
@@ -47,6 +48,28 @@ export function makeFact(
     dates: [],
     deadlineHours: null,
     gaps: [],
+    ...change,
+  };
+}
+
+export function nightOf(morning: string, change: Partial<Entry> = {}): Partial<Entry> {
+  return {
+    id: `evt_${morning}`,
+    morning,
+    timestamp: `${morning}T01:00:00+08:00`,
+    ...change,
+  };
+}
+
+export function proseNight(morning: string, change: Partial<Entry> = {}): Partial<Entry> {
+  return {
+    id: `log_${morning}`,
+    kind: 'prose',
+    morning,
+    timestamp: null,
+    status: null,
+    type: null,
+    room: null,
     ...change,
   };
 }

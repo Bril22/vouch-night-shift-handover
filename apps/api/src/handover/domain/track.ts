@@ -1,0 +1,88 @@
+import { addDays } from '../../common/calendar.js';
+import type { Entry } from './entry.js';
+import type { Fact, Topic } from './fact.js';
+
+export type Signal = 'open' | 'closed' | 'info';
+
+export interface Track {
+  key: string;
+  matter: string;
+  room: string | null;
+  facts: Fact[];
+}
+
+export interface UnfinishedStay {
+  checkIn: Fact;
+  earlier: Fact;
+}
+
+const CLOSED_STATUSES = new Set(['resolved', 'closed', 'done', 'complete', 'completed', 'fixed']);
+const STAY_TOPICS = new Set<Topic>(['check_in', 'check_out', 'occupancy']);
+const GUEST_MATTERS = new Set<string>(['immigration_reporting', 'identity_check', 'deposit']);
+
+export function isClosedStatus(status: string): boolean {
+  return CLOSED_STATUSES.has(status.trim().toLowerCase());
+}
+
+export function signalOf({ entry, effect }: Fact): Signal {
+  if (entry.status !== null) return isClosedStatus(entry.status) ? 'closed' : 'open';
+  if (effect === 'resolves') return 'closed';
+  return effect === 'info' ? 'info' : 'open';
+}
+
+export function compareEntries(a: Entry, b: Entry): number {
+  if (a.morning !== b.morning) return a.morning < b.morning ? -1 : 1;
+  const time = (entry: Entry) => (entry.timestamp ? Date.parse(entry.timestamp) : Infinity);
+  if (time(a) !== time(b)) return time(a) - time(b);
+  return a.id < b.id ? -1 : Number(a.id > b.id);
+}
+
+function matterOf(topic: Topic): string {
+  return STAY_TOPICS.has(topic) ? 'stay' : topic;
+}
+
+export function buildTracks(facts: Fact[]): Track[] {
+  const tracks = new Map<string, Track>();
+  const sorted = [...facts].sort((a, b) => compareEntries(a.entry, b.entry));
+
+  for (const fact of sorted) {
+    const matter = matterOf(fact.topic);
+    const rooms = fact.rooms.length > 0 ? fact.rooms : [null];
+    for (const room of rooms) {
+      const place = fact.topic === 'other' ? fact.entry.id : (room ?? fact.entry.guest);
+      const key = `${matter}:${place ?? fact.entry.id}`;
+      const track = tracks.get(key) ?? { key, matter, room, facts: [] };
+      track.facts.push(fact);
+      tracks.set(key, track);
+    }
+  }
+  return [...tracks.values()];
+}
+
+export function findUnfinishedStays(
+  tracks: Track[],
+  isOpenOn: (track: Track, morning: string) => boolean,
+): UnfinishedStay[] {
+  return tracks.flatMap((stay) =>
+    stay.facts
+      .filter((fact) => fact.topic === 'check_in' && stay.room !== null)
+      .flatMap((checkIn) => {
+        const before = addDays(checkIn.entry.morning, -1);
+        const matter = tracks.find(
+          (track) =>
+            track.room === stay.room && GUEST_MATTERS.has(track.matter) && isOpenOn(track, before),
+        );
+        const earlier = matter?.facts.filter(({ entry }) => entry.morning <= before).at(-1);
+        if (!earlier || isSameGuest(checkIn.entry, earlier.entry)) return [];
+        return [{ checkIn, earlier }];
+      }),
+  );
+}
+
+export function isSameGuest(a: Entry, b: Entry): boolean {
+  return a.guest !== null && a.guest === b.guest;
+}
+
+export function hasOtherGuest(a: Entry, b: Entry): boolean {
+  return a.guest !== null && b.guest !== null && a.guest !== b.guest;
+}
