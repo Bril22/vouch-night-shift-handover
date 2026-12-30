@@ -1,6 +1,6 @@
 # How it was built
 
-The steps below add up to about 2 hours of focused work on 30 December 2026. Times are in Jakarta time and come from the commit history and the AI session log.
+The first complete version, up to 14:21, took just under 2 hours of focused work on 30 December 2026. The last three steps improved the page layout and the documents. Times are in Jakarta time and come from the commit history and the AI session log.
 
 ## Step by step
 

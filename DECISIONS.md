@@ -1,6 +1,6 @@
 # Decisions
 
-**Time.** About 2 hours of focused work on 30 December 2026. Code and tests were finished by 14:53 (Jakarta). Deployment is not included. The start and stop time of each step is in [docs/PROCESS.md](docs/PROCESS.md).
+**Time.** The first complete version took just under 2 hours of focused work on 30 December 2026. The page layout and the documents were improved after that, until 14:53 (Jakarta). Deployment is not included. The start and stop time of each step is in [docs/PROCESS.md](docs/PROCESS.md).
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 
