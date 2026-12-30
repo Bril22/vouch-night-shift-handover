@@ -11,7 +11,7 @@ const on = (
 ) => makeFact({ entry: nightOf(morning, { id, status, timestamp }) });
 
 const progress = (facts: Fact[], morning = '2026-05-30', forcedOpen?: Set<Fact>) =>
-  progressOf(buildTracks(facts)[0], morning, forcedOpen);
+  progressOf(buildTracks(facts)[0], morning, forcedOpen)[0];
 
 describe('progressOf', () => {
   it('follows one matter from new to resolved earlier', () => {
@@ -23,13 +23,13 @@ describe('progressOf', () => {
   });
 
   it('knows nothing about a matter before it happened', () => {
-    expect(progress([on('2026-05-30', 'unresolved')], '2026-05-29')).toBeNull();
+    expect(progress([on('2026-05-30', 'unresolved')], '2026-05-29')).toBeUndefined();
   });
 
   it('shows a routine entry on its own night only', () => {
     const facts = [on('2026-05-29', 'resolved')];
     expect(progress(facts, '2026-05-29')).toMatchObject({ state: 'new_tonight', isOpen: false });
-    expect(progress(facts, '2026-05-30')).toBeNull();
+    expect(progress(facts, '2026-05-30')).toBeUndefined();
   });
 
   it('reports a problem opened and closed in one shift as new and closed', () => {
@@ -40,7 +40,7 @@ describe('progressOf', () => {
       on('2026-05-30', 'resolved', 'b'),
     ];
     expect(progress(facts)).toMatchObject({ state: 'new_tonight', isOpen: false });
-    expect(progress(facts, '2026-05-31')).toBeNull();
+    expect(progress(facts, '2026-05-31')).toBeUndefined();
   });
 
   it('opens a new episode when a settled matter comes back', () => {
@@ -96,27 +96,6 @@ describe('progressOf', () => {
       entry: nightOf('2026-05-29', { status: 'resolved' }),
     });
     expect(progress([wallet])).toMatchObject({ state: 'still_open', isOpen: true });
-  });
-
-  it('closes only the matter the closing entry is about', () => {
-    const aircon = makeFact({ entry: nightOf('2026-05-28') });
-    const remote = makeFact({
-      summary: 'The TV remote is missing.',
-      entry: nightOf('2026-05-29', { id: 'tv' }),
-    });
-    const fix = (summary: string) =>
-      makeFact({ summary, entry: nightOf('2026-05-30', { id: 'fix', status: 'resolved' }) });
-
-    expect(progress([aircon, fix('The TV remote was replaced.')])).toMatchObject({
-      isOpen: true,
-      unconfirmedClose: { summary: 'The TV remote was replaced.' },
-    });
-    expect(progress([aircon, fix('The aircon was repaired.')])?.state).toBe('newly_resolved');
-    expect(progress([aircon, remote, fix('The TV remote was replaced.')])).toMatchObject({
-      isOpen: true,
-      openMatters: [[aircon]],
-      unconfirmedClose: null,
-    });
   });
 
   it('reports a finish it could not place, until a later note overrides it', () => {

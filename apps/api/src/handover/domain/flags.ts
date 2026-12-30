@@ -3,7 +3,13 @@ import { resolveDates } from './dates.js';
 import { type Fact, GAPS, type Gap, type Topic } from './fact.js';
 import type { Progress } from './progress.js';
 import { shiftEnd } from './shift.js';
-import { type Track, type UnfinishedStay, contradictsStatus, isClosedStatus } from './track.js';
+import {
+  type Track,
+  type UnfinishedStay,
+  contradictsStatus,
+  isClosedStatus,
+  isStay,
+} from './track.js';
 
 export const FLAG_CODES = [
   ...GAPS,
@@ -52,18 +58,16 @@ export function isDueOn(facts: Fact[], { morning, offset }: Night): boolean {
   );
 }
 
-export function lastDatedFacts(openMatters: Fact[][], tracks: Track[], night: Night): Fact[] {
+export function lastDatedFacts(openReports: Fact[][], tracks: Track[], night: Night): Fact[] {
   const lastDated = (facts: Fact[]) =>
     facts.findLast(
       ({ dates, entry }) =>
         entry.morning <= night.morning &&
         dates.some((mention) => resolveDates(mention, entry, night.offset).length > 0),
     );
-  const dated = openMatters.flatMap((facts) => lastDated(facts) ?? []);
+  const dated = openReports.flatMap((facts) => lastDated(facts) ?? []);
   if (dated.length > 0) return [...new Set(dated)];
-  return tracks
-    .filter(({ matter }) => matter === 'stay')
-    .flatMap(({ facts }) => lastDated(facts) ?? []);
+  return tracks.filter(isStay).flatMap(({ facts }) => lastDated(facts) ?? []);
 }
 
 export function dateFlags(fact: Fact, { morning, offset }: Night): Flag[] {
@@ -154,13 +158,14 @@ export function collectFlags(
   night: Night,
   unfinishedStays: UnfinishedStay[],
 ): Flag[] {
-  const { latest, openMatters, isOpen, reopenedAfter, unconfirmedClose } = progress;
-  const openFacts = openMatters.flat();
+  const { latest, isOpen, reopenedAfter, unconfirmedClose } = progress;
+  const openReports = progress.openReports.map(({ facts }) => facts);
+  const openFacts = openReports.flat();
   const flags = (isOpen ? openFacts : [latest]).flatMap(factFlags);
 
   if (isOpen) {
     flags.push(
-      ...lastDatedFacts(openMatters, tracks, night).flatMap((fact) => dateFlags(fact, night)),
+      ...lastDatedFacts(openReports, tracks, night).flatMap((fact) => dateFlags(fact, night)),
     );
     const deadline = deadlineFlag(tracks, night);
     if (deadline) flags.push(deadline);

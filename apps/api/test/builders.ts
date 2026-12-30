@@ -22,6 +22,8 @@ export function makeReading(change: Partial<FactReading> = {}): FactReading {
   return {
     quote: 'Aircon not cooling',
     summary: 'The aircon is not cooling.',
+    subject: 'aircon',
+    names: [],
     topic: 'room_fault',
     rooms: ['501'],
     effect: 'opens',
@@ -41,6 +43,7 @@ export function makeFact({
   return {
     entry: source,
     summary: 'The aircon is not cooling.',
+    subject: 'aircon',
     isVerified: true,
     topic: 'room_fault',
     rooms: source.room ? [source.room] : [],

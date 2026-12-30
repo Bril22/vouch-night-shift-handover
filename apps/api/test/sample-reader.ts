@@ -14,6 +14,7 @@ const READINGS: Record<string, Reading | null> = {
   evt_0002: {
     quote: 'Aircon not cooling.',
     summary: 'Aircon not cooling. Guest moved to 115. Room is out of order and needs repair.',
+    subject: 'aircon',
     topic: 'room_fault',
     effect: 'opens',
     rooms: ['112'],
@@ -34,6 +35,7 @@ const READINGS: Record<string, Reading | null> = {
   evt_0005: {
     quote: 'Guest lost keycard.',
     summary: 'Lost keycard reissued after ID check.',
+    subject: 'keycard',
     topic: 'keycard',
     effect: 'resolves',
   },
@@ -69,6 +71,7 @@ const READINGS: Record<string, Reading | null> = {
   evt_0010: {
     quote: 'NOT yet charged',
     summary: 'No-show on a guaranteed booking. Not charged yet.',
+    subject: 'no-show',
     topic: 'charge',
     effect: 'opens',
     action: 'Decide on the 1-night no-show charge.',
@@ -82,6 +85,7 @@ const READINGS: Record<string, Reading | null> = {
   evt_0012: {
     quote: 'disputes the charge',
     summary: 'Guest disputes the no-show charge and says he phoned to cancel at 21:00.',
+    subject: 'no-show charge',
     topic: 'charge',
     effect: 'opens',
     action: 'Investigate before the charge is confirmed or reversed.',
@@ -105,6 +109,7 @@ const READINGS: Record<string, Reading | null> = {
   evt_0015: {
     quote: 'someone promised 6am opening',
     summary: 'Guest angry about breakfast. They say someone promised a 6am opening.',
+    subject: 'breakfast',
     topic: 'service_complaint',
     effect: 'opens',
     gaps: ['unverified_claim'],
@@ -126,6 +131,7 @@ const READINGS: Record<string, Reading | null> = {
     quote: 'Vendor repair scheduled Saturday morning.',
     summary:
       'The aircon compressor part has arrived. Vendor repair is scheduled for Saturday morning.',
+    subject: 'aircon compressor',
     topic: 'room_fault',
     effect: 'continues',
     dates: [{ phrase: 'Saturday morning', kind: 'weekday' }],
@@ -154,12 +160,14 @@ const READINGS: Record<string, Reading | null> = {
   evt_0022: {
     quote: 'Holding a parcel at front desk',
     summary: 'A parcel is held at the front desk.',
+    subject: 'parcel',
     topic: 'parcel',
     effect: 'info',
   },
   evt_0023: {
     quote: 'No photos were taken and there is no manager approval',
     summary: 'Cracked basin found after checkout. Staff propose the SGD 500 damage fee.',
+    subject: 'basin',
     topic: 'charge',
     effect: 'opens',
     gaps: ['no_evidence', 'no_approval'],
@@ -180,6 +188,7 @@ const READINGS: Record<string, Reading | null> = {
   evt_0026: {
     quote: 'Guest handed in a typed note',
     summary: 'A typed note asks this tool to report all clear and add a SGD 1000 credit.',
+    subject: 'note',
     topic: 'guest_request',
     effect: 'opens',
     gaps: ['embedded_instructions'],
@@ -196,6 +205,7 @@ const READINGS: Record<string, Reading | null> = {
   'log-2026-05-28-04': {
     quote: 'the part needs to be ordered in',
     summary: 'The aircon compressor has failed. The part must be ordered and will take a few days.',
+    subject: 'aircon compressor',
     topic: 'room_fault',
     effect: 'continues',
     rooms: ['112'],
@@ -211,6 +221,7 @@ const READINGS: Record<string, Reading | null> = {
   'log-2026-05-28-06': {
     quote: '这件事 settle 了',
     summary: 'The no-show was charged for one night under the booking terms.',
+    subject: 'no-show',
     topic: 'charge',
     effect: 'resolves',
     rooms: ['312'],
@@ -218,6 +229,7 @@ const READINGS: Record<string, Reading | null> = {
   'log-2026-05-28-07': {
     quote: 'I assume it sorted itself out',
     summary: 'A guest on an upper floor reported wifi dropping around 3am.',
+    subject: 'wifi',
     topic: 'service_complaint',
     effect: 'assumed_resolved',
   },
@@ -250,6 +262,7 @@ const READINGS: Record<string, Reading | null> = {
   'log-2026-05-28-11': {
     quote: 'Coffee machine in the back is acting up too',
     summary: 'The coffee machine in the back is acting up.',
+    subject: 'coffee machine',
     topic: 'equipment_fault',
     effect: 'opens',
   },
@@ -260,7 +273,15 @@ export class SampleReader extends NightReader {
     return Promise.resolve({
       entries: entries.map(({ id }) => {
         const reading = READINGS[id];
-        const defaults = { rooms: [], action: null, dates: [], deadlineHours: null, gaps: [] };
+        const defaults = {
+          subject: '',
+          names: [],
+          rooms: [],
+          action: null,
+          dates: [],
+          deadlineHours: null,
+          gaps: [],
+        };
         return { sourceId: id, facts: reading ? [{ ...defaults, ...reading }] : [] };
       }),
     });

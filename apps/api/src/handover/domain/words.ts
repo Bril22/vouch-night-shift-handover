@@ -1,25 +1,36 @@
-const STOP_WORDS = new Set(
-  `a about after again all also an and any are as asked at back be been before being broken but by
-  call called came can charge charged charges check checked closed come completed confirm confirmed
-  could cost desk did do done down during evening fault faulty fee fees few fine finished first fix
-  fixed for from front get got guest guests had has have he her him his hotel how if in into is
-  issue it its last late left manager matter may might more morning must need needed needs new next
-  night no not now of off ok okay on one only open opened or other out over paid pay payment problem
-  ready repair repaired replaced replacement report reported resolved room rooms said says she
-  should so some sorted staff still team than that the their them then there these they this those
-  to today told tomorrow tonight two until up very wanted wants was went were what when where which
-  while who will with working works would yesterday yet`.split(/\s+/),
+const SAME_THING: [RegExp, string][] = [
+  [/\bair[- ]?con(?:s|ditioners?|ditioning)?\b|\ba\/?c\b/g, 'aircon'],
+  [/\bwi-?fi\b/g, 'wifi'],
+  [/\btelevisions?\b/g, 'tv'],
+  [/\bkey[- ]cards?\b/g, 'keycard'],
+];
+const GENERIC_WORDS = new Set(
+  `a an and at bill card charge claim cost dispute fault fee for from guest hotel in issue item
+  matter missing new no not of on one payment problem repair replacement report request room service
+  staff the to two unit with`.split(/\s+/),
 );
 const STEM_LENGTH = 5;
 
-function subjectStems(text: string): Set<string> {
-  const words = text.toLowerCase().match(/[a-z]{2,}/g) ?? [];
+function stemsOf(text: string): Set<string> {
+  const plain = SAME_THING.reduce(
+    (rest, [pattern, name]) => rest.replace(pattern, name),
+    text.toLowerCase(),
+  );
+  const words = (plain.match(/[a-z]{2,}/g) ?? []).map((word) => word.replace(/s$/, ''));
   return new Set(
-    words.filter((word) => !STOP_WORDS.has(word)).map((word) => word.slice(0, STEM_LENGTH)),
+    words.filter((word) => !GENERIC_WORDS.has(word)).map((word) => word.slice(0, STEM_LENGTH)),
   );
 }
 
-export function shareSubject(a: string, b: string): boolean {
-  const known = subjectStems(a);
-  return [...subjectStems(b)].some((stem) => known.has(stem));
+export function hasSubject(subject: string): boolean {
+  return stemsOf(subject).size > 0;
+}
+
+export function countShared(a: string, b: string): number {
+  const known = stemsOf(a);
+  return [...stemsOf(b)].filter((stem) => known.has(stem)).length;
+}
+
+export function isNamedIn(subject: string, summary: string): boolean {
+  return hasSubject(subject) && countShared(subject, summary) === stemsOf(subject).size;
 }

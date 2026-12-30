@@ -8,6 +8,7 @@ import {
   isClosedStatus,
   isInstruction,
   isSameGuest,
+  isStay,
   signalOf,
 } from './track.js';
 
@@ -103,6 +104,15 @@ describe('buildTracks', () => {
     const fact = (id: string) =>
       makeFact({ rooms: [], entry: { id, room: null, guest: 'Ana Osei' } });
     expect(buildTracks([fact('a'), fact('b')])).toHaveLength(1);
+  });
+});
+
+describe('isStay', () => {
+  it('covers arrivals, departures and doubts about a room', () => {
+    const isStayTopic = (topic: 'check_in' | 'occupancy' | 'deposit') =>
+      isStay(buildTracks([makeFact({ topic })])[0]);
+    expect([isStayTopic('check_in'), isStayTopic('occupancy')]).toEqual([true, true]);
+    expect(isStayTopic('deposit')).toBe(false);
   });
 });
 

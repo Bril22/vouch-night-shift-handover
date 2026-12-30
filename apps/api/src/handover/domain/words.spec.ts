@@ -1,17 +1,37 @@
-import { shareSubject } from './words.js';
+import { countShared, hasSubject, isNamedIn } from './words.js';
 
-describe('shareSubject', () => {
-  it('matches the thing a sentence is about, in any form', () => {
-    expect(shareSubject('Aircon not cooling.', 'The aircon was repaired.')).toBe(true);
-    expect(shareSubject('No-show not charged yet.', 'The no-show was charged.')).toBe(true);
-    expect(shareSubject('The toilet is blocked.', 'Two toilets were fixed.')).toBe(true);
+describe('countShared', () => {
+  it('counts the words two subjects have in common, in any form', () => {
+    expect(countShared('toilet seat', 'toilet seats')).toBe(2);
+    expect(countShared('no-show', 'no-show charge')).toBe(1);
+    expect(countShared('aircon', 'TV remote')).toBe(0);
   });
 
-  it('does not match on words that fit any entry', () => {
-    expect(shareSubject('The aircon in the room is broken.', 'The TV in the room is fixed.')).toBe(
+  it('knows different names for the same thing', () => {
+    expect(countShared('aircon', 'air conditioner')).toBe(1);
+    expect(countShared('Wi-Fi', 'wifi')).toBe(1);
+    expect(countShared('television', 'TV remote')).toBe(1);
+  });
+
+  it('ignores words that fit any subject', () => {
+    expect(countShared('damage fee', 'laundry fee')).toBe(0);
+  });
+});
+
+describe('hasSubject', () => {
+  it('needs a word that says something', () => {
+    expect([hasSubject('aircon'), hasSubject(''), hasSubject('the problem')]).toEqual([
+      true,
       false,
-    );
-    expect(shareSubject('Minibar charge disputed.', 'The no-show charge was paid.')).toBe(false);
-    expect(shareSubject('', 'The aircon was repaired.')).toBe(false);
+      false,
+    ]);
+  });
+});
+
+describe('isNamedIn', () => {
+  it('needs every word of the subject in the summary', () => {
+    expect(isNamedIn('TV remote', 'The TV remote is missing.')).toBe(true);
+    expect(isNamedIn('TV remote', 'The TV is broken.')).toBe(false);
+    expect(isNamedIn('', 'The TV is broken.')).toBe(false);
   });
 });

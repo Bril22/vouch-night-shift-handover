@@ -42,6 +42,8 @@ export type Gap = (typeof GAPS)[number];
 export const factReadingSchema = z.object({
   quote: z.string(),
   summary: z.string(),
+  subject: z.string(),
+  names: z.array(z.string()),
   topic: z.enum(TOPICS),
   rooms: z.array(z.string()),
   effect: z.enum(EFFECTS),
@@ -61,6 +63,7 @@ export type NightReading = z.infer<typeof nightReadingSchema>;
 export interface Fact {
   entry: Entry;
   summary: string;
+  subject: string;
   isVerified: boolean;
   topic: Topic;
   rooms: string[];

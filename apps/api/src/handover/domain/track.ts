@@ -57,6 +57,10 @@ function matterOf(topic: Topic): string {
   return STAY_TOPICS.has(topic) ? STAY : topic;
 }
 
+export function isStay({ matter }: Track): boolean {
+  return matter === STAY;
+}
+
 export function buildTracks(facts: Fact[]): Track[] {
   const tracks = new Map<string, Track>();
   const sorted = [...facts].sort((a, b) => compareEntries(a.entry, b.entry));
@@ -82,7 +86,7 @@ export function findUnfinishedStays(
 ): UnfinishedStay[] {
   return tracks.flatMap((stay) =>
     stay.facts
-      .filter(({ topic }) => topic === 'check_in' && stay.matter === STAY && stay.room !== null)
+      .filter(({ topic }) => topic === 'check_in' && isStay(stay) && stay.room !== null)
       .flatMap((checkIn) => {
         const before = addDays(checkIn.entry.morning, -1);
         const matter = tracks.find(

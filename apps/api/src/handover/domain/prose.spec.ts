@@ -20,6 +20,9 @@ describe('readNightHeading', () => {
     'Night shift, morning of Thu 28 May',
     'Night shift ending 28 May',
     '5月28日早上',
+    'Night of 27 May 2300-0700',
+    'Night of 27 May 11-7',
+    '27 May 11pm-7am',
   ])('reads "%s" as the night ending 28 May', (heading) => {
     expect(readNightHeading(heading, MORNING)).toMatchObject({
       morning: '2026-05-28',
@@ -48,7 +51,11 @@ describe('parseProse', () => {
 
     expect(warnings).toEqual([]);
     expect(entries).toHaveLength(11);
-    expect(introduction.map(({ reason }) => reason)).toEqual(['introduction', 'introduction']);
+    expect(introduction.map(({ text }) => text)).toEqual([
+      expect.stringMatching(/^Night logs/),
+      expect.stringMatching(/^> Some nights/),
+      expect.stringMatching(/system was down/),
+    ]);
     expect(new Set(entries.map((entry) => entry.morning))).toEqual(new Set(['2026-05-28']));
     expect(entries.every((entry) => proseText.includes(entry.text))).toBe(true);
     expect(entries[0].id).toBe('log-2026-05-28-01');
@@ -103,6 +110,18 @@ describe('parseProse', () => {
     ]);
   });
 
+  it('keeps nested bullets together across blank lines', () => {
+    const { entries } = parseProse(
+      '## Night of 27 May\n- Room 305:\n\n  - aircon dead\n\n- 306 fine\n\nPlain line',
+      MORNING,
+    );
+    expect(entries.map(({ text }) => text)).toEqual([
+      'Room 305:\n  - aircon dead',
+      '306 fine',
+      'Plain line',
+    ]);
+  });
+
   it('never drops text that carries news', () => {
     const texts = (log: string) => parseProse(log, MORNING).entries.map(({ text }) => text);
     expect(texts('> 23:50 Room 305 guest collapsed\n\n## Night of 28 May\n- one')).toHaveLength(2);
@@ -110,7 +129,38 @@ describe('parseProse', () => {
       '412 smoke in the corridor',
       'one',
     ]);
-    expect(texts('## Night of 28 May: 305 collapsed')).toEqual(['Night of 28 May: 305 collapsed']);
+    expect(texts('## Night of 28 May: 305 collapsed')).toEqual(['305 collapsed']);
+    expect(texts('## Night of 28 → 29 May: fire alarm, building evacuated')).toEqual([
+      'fire alarm, building evacuated',
+    ]);
+    expect(texts('## Night of 28 May 2300-0700\n- one')).toEqual(['one']);
+  });
+
+  it.each(['### 28 May', '**28 May 02:00**', '### To do for day shift, Thu 28 May'])(
+    'keeps notes under "%s" with the night that ends on 28 May',
+    (heading) => {
+      const { entries, warnings } = parseProse(
+        `## Night of 27 May → 28 May\n${heading}\n- 301 guest fell`,
+        MORNING,
+      );
+      expect(entries).toEqual([expect.objectContaining({ morning: '2026-05-28' })]);
+      expect(warnings).toEqual([]);
+    },
+  );
+
+  it('warns when a heading inside a night gives another date', () => {
+    const { entries, warnings } = parseProse(
+      '# Night of 27 May\n## Fri 29 May – Maria covering\n- one',
+      MORNING,
+    );
+    expect(entries[0].morning).toBe('2026-05-28');
+    expect(warnings).toHaveLength(1);
+  });
+
+  it('reads handover headings as nights, and says how', () => {
+    const { entries, warnings } = parseProse('## Handover 28 May\n- one', MORNING);
+    expect(entries[0]).toMatchObject({ morning: '2026-05-29', isDated: true });
+    expect(warnings).toHaveLength(1);
   });
 
   it('reads Windows line endings', () => {

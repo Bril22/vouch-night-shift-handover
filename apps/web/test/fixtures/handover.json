@@ -13,8 +13,8 @@
       "state": "still_open",
       "refs": [
         "evt_0003",
-        "evt_0019",
-        "evt_0009"
+        "evt_0009",
+        "evt_0019"
       ],
       "rooms": [
         "204",
@@ -956,6 +956,11 @@
       "sourceId": "log-introduction-02",
       "reason": "introduction",
       "text": "> Some nights the front-desk system is down or a relief staffer is covering, and the shift gets written up as free text instead of logged in the system. These prose logs are part of the same handover history and need to be reconciled with the structured events in `events.json`."
+    },
+    {
+      "sourceId": "log-introduction-03",
+      "reason": "introduction",
+      "text": "Night of Wed 27 May → morning Thu 28 May (relief cover — system was down)"
     },
     {
       "sourceId": "log-2026-05-28-01",

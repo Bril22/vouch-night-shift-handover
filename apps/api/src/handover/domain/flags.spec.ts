@@ -20,7 +20,7 @@ const tomorrow = makeFact({
 
 const codes = (facts: Fact[], morning = '2026-05-30') => {
   const tracks = buildTracks(facts);
-  const progress = progressOf(tracks[0], morning)!;
+  const [progress] = progressOf(tracks[0], morning);
   return collectFlags(progress, tracks, nightAt(morning), []).map(({ code }) => code);
 };
 
@@ -139,6 +139,7 @@ describe('collectFlags', () => {
       makeFact({ entry: nightOf('2026-05-29') }),
       makeFact({
         summary: 'The TV was replaced.',
+        subject: 'TV',
         entry: nightOf('2026-05-30', { status: 'resolved' }),
       }),
     ];
@@ -149,7 +150,7 @@ describe('collectFlags', () => {
     const earlier = makeFact({ topic: 'deposit', entry: nightOf('2026-05-27') });
     const checkIn = makeFact({ topic: 'check_in', entry: nightOf('2026-05-28') });
     const tracks = buildTracks([checkIn]);
-    const progress = progressOf(tracks[0], '2026-05-28')!;
+    const [progress] = progressOf(tracks[0], '2026-05-28');
     const flags = collectFlags(progress, tracks, nightAt('2026-05-28'), [{ checkIn, earlier }]);
     expect(flags.map(({ code }) => code)).toEqual(['room_in_use']);
   });

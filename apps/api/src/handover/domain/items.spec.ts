@@ -33,16 +33,35 @@ describe('buildItems', () => {
     ]);
   });
 
-  it('shows both problems when one room has two', () => {
-    const [item, ...rest] = items([
-      makeFact({ summary: 'The toilet is overflowing.', entry: { id: 'a' } }),
+  it('shows two problems in one room as two items', () => {
+    const shown = items([
+      makeFact({ summary: 'The toilet is overflowing.', subject: 'toilet', entry: { id: 'a' } }),
       makeFact({
         summary: 'The TV remote is missing.',
+        subject: 'TV remote',
         entry: { id: 'b', timestamp: '2026-05-30T02:00:00+08:00' },
       }),
     ]);
-    expect(rest).toEqual([]);
-    expect(item.text).toBe('Room 501: The toilet is overflowing. The TV remote is missing.');
+    expect(shown.map(({ id, text, refs }) => [id, text, refs])).toEqual([
+      ['room_fault-501', 'Room 501: The toilet is overflowing.', ['a']],
+      ['room_fault-501-2', 'Room 501: The TV remote is missing.', ['b']],
+    ]);
+  });
+
+  it('reports a repair and a new problem in the same room separately', () => {
+    const shown = items([
+      makeFact({ entry: nightOf('2026-05-28') }),
+      makeFact({ summary: 'The TV is cracked.', subject: 'TV', entry: nightOf('2026-05-30') }),
+      makeFact({
+        summary: 'The aircon was repaired.',
+        effect: 'resolves',
+        entry: nightOf('2026-05-30', { id: 'fix', status: 'resolved' }),
+      }),
+    ]);
+    expect(shown.map(({ text, state }) => [text, state])).toEqual([
+      ['Room 501: The TV is cracked.', 'new_tonight'],
+      ['Room 501: The aircon was repaired.', 'newly_resolved'],
+    ]);
   });
 
   it('keeps an instruction in a note away from the room it talks about', () => {

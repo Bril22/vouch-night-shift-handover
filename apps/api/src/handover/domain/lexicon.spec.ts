@@ -39,6 +39,8 @@ describe('knownNumbers and isKnownNumber', () => {
     ['2', '凌晨两点'],
     ['25', '二十五个客人'],
     ['102', '一百零二'],
+    ['305', '三零五房'],
+    ['1', '一两天'],
   ])('accepts %s from "%s"', (number, source) => {
     expect(isKnown(number, source)).toBe(true);
   });

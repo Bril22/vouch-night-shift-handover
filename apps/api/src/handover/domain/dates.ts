@@ -35,6 +35,7 @@ const MONTH =
 const WEEKDAY = '(?:(sun|mon|tue|wed|thu|fri|sat)[a-z]*\\.?,?\\s+)?';
 const YEAR = '(?:,?\\s+(20\\d{2}))?';
 const DAY = '(\\d{1,2})(?:st|nd|rd|th)?';
+const NOT_AFTER_DAY = '(?<!\\d(?:st|nd|rd|th)?\\s+)';
 const NOT_A_TIME = '(?!\\s*(?:[:.]\\d|[ap]m\\b))';
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
 const CHINESE_WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -49,7 +50,10 @@ const DATE_FORMATS: { pattern: RegExp; read: (match: RegExpExecArray) => DatePar
     read: ([, weekday, day, month, year]) => ({ weekday, year, month: monthNumber(month), day }),
   },
   {
-    pattern: new RegExp(`\\b${WEEKDAY}${MONTH}\\s+${DAY}\\b${NOT_A_TIME}${YEAR}`, 'gi'),
+    pattern: new RegExp(
+      `\\b${WEEKDAY}${NOT_AFTER_DAY}${MONTH}\\s+${DAY}\\b${NOT_A_TIME}${YEAR}`,
+      'gi',
+    ),
     read: ([, weekday, month, day, year]) => ({ weekday, year, month: monthNumber(month), day }),
   },
   {
@@ -61,7 +65,7 @@ const DATE_FORMATS: { pattern: RegExp; read: (match: RegExpExecArray) => DatePar
 const RANGE = '\\s*(?:[-–—/&~→]|to|and)\\s*';
 const DAY_RANGE = new RegExp(`(?<![\\d:.])${DAY}${RANGE}(${WEEKDAY}${DAY})\\s+${MONTH}\\b`, 'gi');
 const MONTH_RANGE = new RegExp(
-  `\\b${MONTH}\\s+${DAY}${RANGE}${DAY}\\b${NOT_A_TIME}(?!\\s+${MONTH}\\b)`,
+  `\\b${NOT_AFTER_DAY}${MONTH}\\s+${DAY}${RANGE}${DAY}\\b${NOT_A_TIME}(?!\\s+${MONTH}\\b)`,
   'gi',
 );
 const HAN_RANGE = /(\d{1,2})月(\d{1,2})[日号]?\s*[-–—~至到→]\s*(\d{1,2})[日号]/g;

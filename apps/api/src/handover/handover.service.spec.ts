@@ -84,7 +84,7 @@ describe('HandoverService on the sample data', () => {
     for (const ref of items.flatMap(({ refs }) => refs)) {
       expect(originals.some((text) => text.includes(sources[ref].text))).toBe(true);
     }
-    expect(Object.keys(sources).length + omitted.length).toBe(request.events.length + 13);
+    expect(Object.keys(sources).length + omitted.length).toBe(request.events.length + 14);
     expect(warnings).toEqual([]);
   });
 });

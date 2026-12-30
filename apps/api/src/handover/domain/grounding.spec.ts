@@ -31,6 +31,7 @@ describe('isEvidence', () => {
   it('needs more than a letter, unless that is the whole entry', () => {
     expect(isEvidence('e', entry)).toBe(false);
     expect(isEvidence('Card declined', entry)).toBe(true);
+    expect(isEvidence('at 2am', entry)).toBe(true);
     expect(isEvidence('Leak.', makeEntry({ text: 'Leak.' }))).toBe(true);
     expect(isEvidence('打不开了', makeEntry({ text: '208 房的保险箱打不开了' }))).toBe(true);
   });
@@ -46,7 +47,8 @@ describe('unsupportedTerms', () => {
       '1300',
       'Daniel',
     ]);
-    expect(unsupportedTerms('Ahmed was drunk.', entry)).toEqual(['Ahmed']);
+    expect(unsupportedTerms('Ahmed Khan was drunk.', entry)).toEqual(['Khan']);
+    expect(unsupportedTerms('Ahmed was drunk.', entry, ['Ahmed'])).toEqual(['Ahmed']);
   });
 
   it.each([
@@ -57,6 +59,8 @@ describe('unsupportedTerms', () => {
     ['凌晨两点漏水', 'Water leaked at 2am.'],
     ['Guest’s bag, second floor', "The guest's bag is on the 2nd floor."],
     ['Rooms 305,306,307 noisy', 'Rooms 305, 306, 307 are noisy.'],
+    ['三零五房马桶堵了', 'Toilet in Room 305 is blocked.'],
+    ['couldnt reach vendor', 'Could not reach the vendor. Unable to fix it.'],
   ])('accepts a fair reading of "%s"', (text, summary) => {
     expect(unsupportedTerms(summary, makeEntry({ text, room: null }))).toEqual([]);
   });
@@ -146,6 +150,15 @@ describe('groundNight', () => {
     expect(rejections[0].reason).toBe('entry_not_read');
   });
 
+  it.each(['Guest collapsed in the lobby, ambulance called', '大堂漏水'])(
+    'shows "%s" even when the model calls it empty',
+    (text) => {
+      const prose = makeEntry({ kind: 'prose', text, room: null });
+      const { facts } = groundNight([prose], { entries: [{ sourceId: prose.id, facts: [] }] });
+      expect(facts[0]).toMatchObject({ summary: text, isVerified: false });
+    },
+  );
+
   it('says so when an event has no description', () => {
     const { facts } = read({}, makeEntry({ text: ' ' }));
     expect(facts[0]).toMatchObject({
@@ -154,22 +167,30 @@ describe('groundNight', () => {
     });
   });
 
-  it('marks every fact of an entry that holds instructions', () => {
-    const { facts } = groundNight([entry], {
-      entries: [
-        {
-          sourceId: entry.id,
-          facts: [
-            makeReading({ quote: 'Card declined', gaps: ['embedded_instructions'] }),
-            makeReading({ quote: 'Card declined' }),
-          ],
-        },
-      ],
+  it('lets an entry with instructions report a new problem, but not change another', () => {
+    const facts = (['opens', 'continues', 'resolves'] as const).map((effect) =>
+      makeReading({ quote: 'Card declined', effect }),
+    );
+    const note = makeReading({ quote: 'Card declined', gaps: ['embedded_instructions'] });
+    const night = groundNight([entry], {
+      entries: [{ sourceId: entry.id, facts: [...facts, note] }],
     });
-    expect(facts.map(({ gaps }) => gaps)).toEqual([
+    expect(night.facts.map(({ gaps }) => gaps)).toEqual([
+      [],
+      ['embedded_instructions'],
       ['embedded_instructions'],
       ['embedded_instructions'],
     ]);
+  });
+
+  it('keeps a subject only when the checked summary names it', () => {
+    const subjectOf = (subject: string) => read({ subject }).facts[0].subject;
+    expect(subjectOf('card')).toBe('');
+    expect(read({ subject: 'aircon' }).facts[0].subject).toBe('');
+    expect(
+      read({ quote: 'Mr Osei', summary: 'The deposit is unpaid.', subject: 'deposit' }).facts[0]
+        .subject,
+    ).toBe('deposit');
   });
 
   it('ignores facts about sources that do not exist', () => {

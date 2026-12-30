@@ -49,6 +49,12 @@ export function hasHan(text: string): boolean {
   return HAN.test(text);
 }
 
+function readHanNumbers(digits: string): string[] {
+  if (/[十百]/.test(digits)) return [String(readHanNumber(digits))];
+  const separate = Array.from(digits.replaceAll('两', '二'), (digit) => HAN_DIGITS.indexOf(digit));
+  return separate.length > 2 ? [separate.join('')] : separate.map(String);
+}
+
 function readHanNumber(digits: string): number {
   let total = 0;
   let current = 0;
@@ -79,7 +85,7 @@ export function knownNumbers(source: string): Set<string> {
   const spelled = NUMBER_WORDS.flatMap((names, value) =>
     names.some((name) => words.has(name)) ? [String(value)] : [],
   );
-  const han = (source.match(HAN_NUMBER) ?? []).map((digits) => String(readHanNumber(digits)));
+  const han = (source.match(HAN_NUMBER) ?? []).flatMap(readHanNumbers);
   return new Set([...written, ...spelled, ...han]);
 }
 
