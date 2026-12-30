@@ -4,6 +4,8 @@ Turns a hotel's night logs into a short handover for the morning manager: what t
 
 - [DECISIONS.md](DECISIONS.md): what was built, skipped and why
 - [docs/PLAN.md](docs/PLAN.md): the rules for state, priority and flags
+- [docs/PROCESS.md](docs/PROCESS.md): how it was built, step by step, and the tools used
+- [qa/README.md](qa/README.md): what was checked, with screenshots
 - [docs/BRIEF.md](docs/BRIEF.md): the task
 
 ## Run it
@@ -16,7 +18,7 @@ cp apps/api/.env.example apps/api/.env   # then add ANTHROPIC_API_KEY
 pnpm dev                                 # page on :3000, API on :4000
 ```
 
-`pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` cover both apps. Tests never call the model.
+`pnpm test`, `pnpm typecheck`, `pnpm lint` and `pnpm build` cover both apps. Tests never call the model. `pnpm --filter qa e2e` checks the built page in Chrome.
 
 ## Ask for a handover
 

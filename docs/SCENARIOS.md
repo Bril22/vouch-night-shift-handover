@@ -1,24 +1,24 @@
 # Scenarios
 
-Written before the code. Tick only what was seen working. Scenarios 1, 2, 6, 10 and 12 pass with hand-written readings in tests, and stay unticked until the real model has been seen doing them.
+Written before the code. Tick only what was seen working. Scenarios 1, 2, 6, 10 and 12 were seen with the real model, see [qa/README.md](../qa/README.md).
 
 ## Correct handover
 
-- [ ] 1. Given the sample, when the morning is 29 May, then the items match the 29 May column in `PLAN.md`.
-- [ ] 2. Given the sample, when the morning is 30 May, then the items match the 30 May column in `PLAN.md`.
+- [x] 1. Given the sample, when the morning is 29 May, then the items match the 29 May column in `PLAN.md`.
+- [x] 2. Given the sample, when the morning is 30 May, then the items match the 30 May column in `PLAN.md`.
 - [x] 3. Given `evt_0014` sits among older events, when the morning is 29 May, then it is excluded.
 - [x] 4. Given an event at exactly 07:00, then it belongs to that morning; at 07:00:01 it does not.
 - [x] 5. Given the events in reverse order, then the result is the same.
-- [ ] 6. Given the same request twice, then states, priorities, refs and actions match.
+- [x] 6. Given the same request twice, then states, priorities, refs and actions match.
 
 ## Grounding
 
 - [x] 7. Every ref in every item exists in `sources` with its original text.
 - [x] 8. Given a summary with a number that is not in the source, then the original text is shown with a warning.
 - [x] 9. Given the model skips an entry, then the entry still appears, with a warning.
-- [ ] 10. Given `evt_0026`, then it is reported, nothing is approved, and no other item changes.
+- [x] 10. Given `evt_0026`, then it is reported, nothing is approved, and no other item changes.
 - [x] 11. Given "tomorrow" written after midnight, then both dates are shown.
-- [ ] 12. Given a Chinese entry, then the summary is English and the source stays Chinese.
+- [x] 12. Given a Chinese entry, then the summary is English and the source stays Chinese.
 
 ## Failure
 

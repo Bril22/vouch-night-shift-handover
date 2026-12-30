@@ -1,6 +1,6 @@
 # Decisions
 
-**Time.** Started 30 December 2026 at 10:39 (Jakarta). The API and a first working page were committed by 12:00, about 1 hour 20 minutes in. The work then ran past two hours, to about 13:00, for the API contract, security, the page redesign and the fixes from two reviews. Real model runs and deployment are not included.
+**Time.** 30 December 2026, 10:39 to 14:21 (Jakarta): 1 h 50 min of work and 1 h 52 min of waiting and breaks. Every step, with its commits and tools, is in [docs/PROCESS.md](docs/PROCESS.md).
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 
@@ -40,7 +40,7 @@
 
 ## Where AI helped
 
-Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: a second session that had not written the code was asked to break it, twice. The first round found 12 problems. The second found that 5 of those fixes were incomplete and that they had added 8 new problems. Both rounds became tests.
+Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: separate sessions that had not written the code were asked to break it, three times. The first round found 12 problems. The second found that 5 of those fixes were incomplete and that they had added 8 new problems. The third checked a fix made after the first real run and found 6 more, three of which could hide an open problem. All became tests. The tools are listed in [docs/PROCESS.md](docs/PROCESS.md).
 
 **One claim that was checked.** The first version assumed that one topic in one room is one problem.
 
@@ -52,7 +52,7 @@ Claude Code wrote most of the code and tests from a plan approved before buildin
 ## Limits on unseen input
 
 - Free text needs a night heading with a date. Text without one is shown with this morning and marked.
-- Linking depends on the topic and subject Claude picks. Different words for the same thing leave the item open with a flag. Two different faults of one toilet can be closed together by "toilet fixed".
+- Linking depends on the topic and subject Claude picks. Different words or topics for the same thing leave the item open, and the update shows as its own item. Two different faults of one toilet can be closed together by "toilet fixed".
 - An invented name is caught when Claude lists it as a name, or when it stands inside a sentence. An unlisted single name at the start of a sentence is not.
 - A note that Claude calls empty is listed as not shown, with its text. It becomes an item only if it has a number or a word such as ambulance, fire or leak.
 - An event without a status, or one event ID used for two different entries, rejects the request with a clear 400.
@@ -72,7 +72,18 @@ Claude Code wrote most of the code and tests from a plan approved before buildin
 
 Rejecting correct sentences was a bigger problem than catching invented ones. The first check refused "The guest in Room 208 cannot open the safe", because the Chinese note has no word "Room". A list of allowed first words was not enough either. Now Claude lists the names it used and code checks those, along with every number. A check that is too strict pushes managers back to untranslated notes.
 
+## Checked with the real model
+
+Both mornings were generated four times by fresh servers. Every item in the table written before the code came out as planned, and priority, state, evidence and the meaning of the next steps were the same each time. The first real runs also showed four things that tests with hand-written readings had not:
+
+- "Scanner back online" was shown as unfinished, because the entry it came from is unresolved. An open status now belongs to the unfinished part of an entry.
+- A parcel kept for a guest was shown as a task.
+- Sentences ran to 54 words. They are now about 30 at most.
+- One run told the manager to photograph the cracked basin. Sensible, but nobody in the log asked for it. The next step may now only be what the log asks for.
+
+Details, screenshots and a run on an invented hotel are in [qa/README.md](qa/README.md).
+
 ## Unfinished
 
-- The handover has not been run with the real model yet. The expected results for 29 and 30 May pass in tests with hand-written readings.
 - Not deployed yet. A local Vercel build found two imports that would have stopped the deployment and a docs page without its files. Both are fixed, and the built bundle was started and tested on this machine.
+- A handover takes 15 to 30 seconds the first time a night is read. Hours 3 to 6 move that to a schedule.

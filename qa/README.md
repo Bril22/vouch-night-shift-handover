@@ -33,7 +33,7 @@ Both mornings were generated four times by fresh servers, so nothing came from a
 | 1   | high   | 15 items | 21 items | 23 s          | $0.28                 |
 | 2   | medium | 15 items | 21 items | 16 s          | $0.23                 |
 | 3   | medium | 15 items | 21 items | 16 s          | $0.23                 |
-| 4   | medium | 15 items | 21 items | @LAST_S@ s          | $@LAST_C@                 |
+| 4   | medium | 15 items | 21 items | 16 s          | $0.23                 |
 
 - Every matter in the expected table of [PLAN.md](../docs/PLAN.md) is there with the planned priority and state. The one extra item on 30 May says that the passport scanner is back online, as FYI.
 - Priority, state, evidence and the meaning of every next step were the same in all four runs. No statement failed a check.
