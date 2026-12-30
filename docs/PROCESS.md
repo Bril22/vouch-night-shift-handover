@@ -11,14 +11,15 @@ The steps below add up to about 2 hours of focused work on 30 December 2026. Tim
 | 11:31 – 11:37 | Workspace, request validation, placing events in shifts                                                                                | `90ac082` `d3a5c18`                               |
 | 11:37 – 11:50 | Splitting the free text, checking statements against sources, reading with Claude, linking nights, state and priority, the endpoint    | `7d5034b` `a42dfc2` `e897e84` `c15361d` `02df080` |
 | 11:50 – 12:04 | The page, clearer errors, no guest text in the logs                                                                                    | `bffbfe8` `31b84ad` `8647909`                     |
-| 12:04 – 12:18 | First independent review, started at 12:00: 12 problems, fixed with tests                                                              | `2ed639e`                                         |
+| 12:04 – 12:18 | Fixes with tests for the 12 problems of the first independent review                                                                   | `2ed639e`                                         |
 | 12:18 – 12:26 | API contract, health check, security headers, filters, paging, skeletons, cached requests                                              | `6eb1802` `11fe2a8` `6c80e6f`                     |
 | 12:26 – 12:46 | Second independent review: 5 incomplete fixes and 8 new problems. Linking redesigned                                                   | `22879dc` `a867196` `98314e8` `182c1ab`           |
 | 12:46 – 12:55 | Local Vercel build, started and tested on this machine                                                                                 | `edccf2a` `170f3b0` `bbcd367`                     |
 | 13:53 – 14:02 | Set up the Claude API key                                                                                                              |                                                   |
 | 14:02 – 14:21 | First real runs, fixes, third independent review with 6 findings, repeat runs, unseen input, page checks with screenshots, this report | `6fd07c9` `5c3fd0a` `7c612b0` `a7d24ef` `c7c8ede` |
 | 14:29 – 14:36 | New page layout: tabs, original notes in a modal, a date dropdown. Page checks rewritten                                               |                                                   |
-| 14:39 – 14:46 | Every document checked against the brief. Fourth independent review with 10 findings, fixed. Page checks and screenshots repeated      | `30f0c93` `d5c828e`                               |
+| 14:39 – 14:46 | Every document checked against the brief. Fourth independent review with 10 findings, fixed. Page checks and screenshots repeated      | `30f0c93` `d5c828e` `b8ab5bf`                     |
+| 14:52 – 14:54 | All documents compared with each other and with the code                                                                               | `c7ac533`                                         |
 
 ## Tools
 
@@ -34,4 +35,4 @@ The steps below add up to about 2 hours of focused work on 30 December 2026. Tim
 | Vercel CLI, local build only      | Building and starting the deployment bundle before deploying                     | Two imports that failed to compile, and a docs page without its files               |
 | Official documentation            | Vercel with NestJS, Claude API models, limits and prices                         | Deployment shape and model settings                                                 |
 
-NestJS, Next.js, React Query, Zod, class-validator, Helmet and pnpm are the main libraries.
+The libraries are listed under Stack in [PLAN.md](PLAN.md).

@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved by Bril before building. Work started 30 Dec 2026, 10:39 (Jakarta). The tables for state, priority and the expected result are as first approved. The text about reading, linking and the page was updated during the build.
+Status: approved by Bril before building. The tables for state, priority and the expected result are as first approved. The text about reading, linking and the page was updated during the build.
 
 ## Idea
 
@@ -42,6 +42,8 @@ Reading each night separately means an old night gives the same facts whichever 
 | `act`     | Open, and either on the critical list (immigration reporting, water leak, security, belongings the guest cannot reach) or due this morning |
 | `pending` | Any other open item                                                                                                                        |
 | `fyi`     | Resolved, or information only                                                                                                              |
+
+One exception to the table: a guest who is unwell is `act` on the first morning, see the judgment calls below. Text aimed at the tool is always `pending`.
 
 ## Flags
 
@@ -85,24 +87,6 @@ Written by code from templates, so they read the same every time: missing room o
 
 pnpm workspace. API: NestJS 12, class-validator, Zod for the model's output, Swagger, Helmet, Vitest. Page: Next.js 16, React, React Query, Testing Library, Vitest. Two Vercel projects.
 
-## Risks
+## Risks, limits and skipped work
 
-- **Translation.** Code can check numbers and names, not the meaning of a translated sentence. The original text is always one click away.
-- **Cost.** The endpoint is public and each uncached call costs money. Input size and request rate are limited in code; the real cap is a spend limit on the API key.
-- **Privacy.** Guest names in the logs are sent to the Claude API. Opus 5.6 requires 30-day data retention.
-- **Repeatability.** The model's wording may vary. State, priority and flags come from code, but still depend on the topic the model picks. Repeated requests are compared in QA.
-
-## Skipped on purpose
-
-Login, database, editing or closing items, multiple hotels in the page, a second model that reviews the first.
-
-## Build order, one commit each
-
-1. Workspace and test setup
-2. Validation and time rules
-3. Splitting the free text
-4. Claude reader and grounding checks
-5. Threads, state, priority, flags
-6. Endpoint, errors, logs
-7. Page
-8. Real run on both mornings, fixes, `DECISIONS.md`
+See [DECISIONS.md](../DECISIONS.md). The steps as they really happened are in [PROCESS.md](PROCESS.md).

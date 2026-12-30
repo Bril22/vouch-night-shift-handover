@@ -28,7 +28,7 @@ Error bodies carry a code, a safe message and the request ID. No stack traces, n
 
 ## Logs
 
-- JSON, one event per line, always with `requestId`, `hotelId` and `morningDate`.
+- JSON, one event per line, with `requestId`, `hotelId` and `morningDate`. Only `model.completed` has just the night, because one reading can serve several requests.
 - Log why: reason codes for every state, priority and rejected statement, with source IDs.
 - Never log guest names, descriptions or note text.
 

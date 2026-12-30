@@ -1,6 +1,6 @@
 # Decisions
 
-**Time.** About 2 hours of focused work on 30 December 2026. The start and stop time of each step is in [docs/PROCESS.md](docs/PROCESS.md).
+**Time.** About 2 hours of focused work on 30 December 2026. Code and tests were finished by 14:53 (Jakarta). Deployment is not included. The start and stop time of each step is in [docs/PROCESS.md](docs/PROCESS.md).
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 
@@ -15,7 +15,7 @@
 ## Skipped on purpose
 
 - **Database and login.** The caller sends the full history, so nothing needs storing yet. The endpoint is open so it can be tested with `curl`. A spend limit on the API key is the real cost cap.
-- **Closing or editing items in the page.** The brief asks for a handover, not a task tool.
+- **Closing or editing items, and several hotels in the page.** The brief asks for a handover, not a task tool. The API already takes any hotel.
 - **A second model that reviews the first.** It costs more and can be wrong in the same way. Code checks are repeatable.
 
 ## Reconciliation across nights

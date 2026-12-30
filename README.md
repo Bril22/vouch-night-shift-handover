@@ -4,6 +4,7 @@ Turns a hotel's night logs into a short handover for the morning manager: what t
 
 - [DECISIONS.md](DECISIONS.md): what was built, skipped and why
 - [docs/PLAN.md](docs/PLAN.md): the rules for state, priority and flags
+- [docs/SCENARIOS.md](docs/SCENARIOS.md): the test scenarios, written before the code
 - [docs/PROCESS.md](docs/PROCESS.md): how it was built, step by step, and the tools used
 - [qa/README.md](qa/README.md): what was checked, with screenshots
 - [docs/BRIEF.md](docs/BRIEF.md): the task
@@ -22,6 +23,8 @@ pnpm dev                                 # page on :3000, API on :4000
 
 ## Ask for a handover
 
+This example needs `jq`.
+
 ```bash
 jq -n --slurpfile feed data/events.json --rawfile prose data/night-logs.md \
   '{hotel: $feed[0].hotel, events: $feed[0].events, proseText: $prose, morningDate: "2026-05-30"}' |
@@ -32,7 +35,7 @@ The full contract is at `/doc` on the running API, and as JSON at `/doc/openapi.
 
 ## Debug a bad handover
 
-The API logs one JSON object per line, and the response carries the same `requestId`.
+The API logs one JSON object per line with `requestId`, `hotelId` and `morningDate`. The response carries the same `requestId`. Only `model.completed` has just the night, because one reading can serve several requests.
 
 | `event`              | Tells you                                                  |
 | -------------------- | ---------------------------------------------------------- |
@@ -41,4 +44,5 @@ The API logs one JSON object per line, and the response carries the same `reques
 | `model.completed`    | which model answered, how long it took, tokens used        |
 | `statement.rejected` | which statement failed a check against its source, and why |
 | `item.decided`       | state, priority and the rule behind them                   |
+| `handover.generated` | the handover is complete, with the number of items         |
 | `request.failed`     | status, code and reason                                    |

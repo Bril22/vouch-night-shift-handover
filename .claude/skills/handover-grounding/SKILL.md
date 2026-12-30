@@ -20,7 +20,7 @@ description: Rules that stop the handover from inventing, hiding or obeying anyt
 2. The quote is a verbatim part of that source.
 3. Every number, room, amount and name in the summary appears in that source.
 4. The subject is named in the checked summary. Without that, the fact is not linked by subject.
-5. Every input entry comes back with at least one fact, or is reported in `warnings`.
+5. Every input entry comes back with at least one fact, or is listed in `omitted` with a reason. An entry the model skipped is shown as it was written, with a warning.
 
 A failed check never deletes the entry. Show the original source text instead and add a warning.
 
