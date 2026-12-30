@@ -11,22 +11,26 @@ pnpm --filter web build
 pnpm --filter qa e2e
 ```
 
-| Check                                                            | Screenshot                                                            |
-| ---------------------------------------------------------------- | --------------------------------------------------------------------- |
-| Loading is visible                                               | [01](screenshots/01-loading.png)                                      |
-| 30 May shows five items to act on first                          | [02](screenshots/02-morning-30-may.png)                               |
-| The original Chinese note opens behind its English item          | [03](screenshots/03-original-note.png)                                |
-| Paging and search never call the API again or hide Act now items | [04](screenshots/04-second-page.png), [05](screenshots/05-search.png) |
-| Another morning loads once and is remembered                     | [06](screenshots/06-morning-29-may.png)                               |
-| A failure looks like a failure, and retry recovers               | [07](screenshots/07-failure.png)                                      |
-| HTML in a note is shown as text and does not run                 | [08](screenshots/08-html-as-text.png)                                 |
-| The page fits a 375px phone                                      | [09](screenshots/09-phone.png)                                        |
+| Check                                                                                          | Screenshot                                                                                      |
+| ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Loading is visible                                                                             | [01](screenshots/01-loading.png)                                                                |
+| 30 May opens on five items to act on first                                                     | [02](screenshots/02-act-now.png)                                                                |
+| Original notes open in a modal, in their own language, and close with Esc or a click beside it | [03](screenshots/03-original-notes.png), [04](screenshots/04-original-note-in-chinese.png)      |
+| Tabs, status buttons, paging and search never call the API again or hide Act now items         | [05](screenshots/05-pending.png), [06](screenshots/06-search.png), [07](screenshots/07-fyi.png) |
+| Entries that are not shown are listed by reason                                                | [08](screenshots/08-not-shown.png)                                                              |
+| Another morning loads once and is remembered                                                   | [09](screenshots/09-choose-morning.png), [10](screenshots/10-morning-29-may.png)                |
+| Tabs and the morning menu work with the keyboard alone                                         |                                                                                                 |
+| A failure looks like a failure, and retry recovers                                             | [11](screenshots/11-failure.png)                                                                |
+| HTML in a note is shown as text and does not run                                               | [12](screenshots/12-html-as-text.png)                                                           |
+| Every tab fits a 375px phone                                                                   | [13](screenshots/13-phone.png), [14](screenshots/14-phone-original-notes.png)                   |
 
-Result: 8 of 8 passed.
+Result: 10 of 10 passed.
+
+The date list, the tabs and the modal were also clicked through once in WebKit, Safari's engine. There the date list first stayed open after a click elsewhere. It closes now.
 
 ## Handover, real model
 
-Both mornings were generated four times by fresh servers, so nothing came from a cache.
+Both mornings were generated four times by fresh servers, so nothing came from a cache. Runs 1 to 3 were made before the last small linking fix, run 4 after it.
 
 | Run | Effort | 29 May   | 30 May   | Slowest night | Cost of both mornings |
 | --- | ------ | -------- | -------- | ------------- | --------------------- |
@@ -37,6 +41,7 @@ Both mornings were generated four times by fresh servers, so nothing came from a
 
 - Every matter in the expected table of [PLAN.md](../docs/PLAN.md) is there with the planned priority and state. The one extra item on 30 May says that the passport scanner is back online, as FYI.
 - Priority, state, evidence and the meaning of every next step were the same in all four runs. No statement failed a check.
+- A later load of 30 May in the page, at high effort, took 33 s. Speed depends on the model service, so expect 15 to 35 s for nights that were not read before.
 - What varied: wording, the topic of three notes (220, the wifi call and the scanner), and flags on the two vaguest notes (breakfast and wifi).
 - The page was also opened in Chrome against the real API and the real model for the mornings of 27 to 30 May, with nothing replayed.
 
@@ -50,4 +55,5 @@ Both mornings were generated four times by fresh servers, so nothing came from a
 
 ## Not checked
 
-The deployed URLs, because nothing is deployed yet.
+- The deployed URLs, because nothing is deployed yet.
+- The page in Firefox, on a real phone, or with a screen reader.

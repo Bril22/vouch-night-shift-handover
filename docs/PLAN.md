@@ -1,6 +1,6 @@
 # Plan
 
-Status: approved by Bril before building. Work started 30 Dec 2026, 10:39 (Jakarta).
+Status: approved by Bril before building. Work started 30 Dec 2026, 10:39 (Jakarta). The tables for state, priority and the expected result are as first approved. The text about reading, linking and the page was updated during the build.
 
 ## Idea
 
@@ -69,7 +69,7 @@ Written by code from templates, so they read the same every time: missing room o
 | 214 note with instructions                              | not yet logged                       | pending, new, not followed               |
 | 230 deposit waived; 117 parcel; 108 check-in; 305 noise | not yet logged                       | fyi, new                                 |
 
-## Decisions to confirm
+## Judgment calls, approved with the plan
 
 1. **312 on 29 May is `new_tonight`, flagged as reopened.** It was marked settled on 28 May, then disputed that night. The other reading is `still_open`.
 2. **Due this morning means `act`.** This is what moves 205, 112 and the 309 deposit up on 30 May.
@@ -79,7 +79,7 @@ Written by code from templates, so they read the same every time: missing room o
 
 - `POST /handover` as in the brief. Extra fields: `flags`, `action`, `history` on items, plus `omitted` and `requestId`.
 - `GET /health` answers 503 when the model credentials are missing. The contract is at `/doc`.
-- The page picks a morning, sends the sample input to the same endpoint, and shows Act now first, then Pending and FYI in a table with filters and paging. Each item opens its original source text. Loading, failure and retry are visible.
+- The page picks a morning, sends the sample input to the same endpoint, and shows four tabs: Act now, Pending, FYI and Not shown. It opens on Act now, which is never filtered. Pending and FYI are tables with search, status buttons and paging. Each item opens its original source text in a modal. Loading, failure and retry are visible.
 
 ## Stack
 

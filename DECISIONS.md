@@ -1,13 +1,13 @@
 # Decisions
 
-**Time.** 30 December 2026, 10:39 to 14:21 (Jakarta): 1 h 50 min of work and 1 h 52 min of waiting and breaks. Every step, with its commits and tools, is in [docs/PROCESS.md](docs/PROCESS.md).
+**Time.** 30 December 2026, from 10:39 (Jakarta). The first complete version was ready at 14:21, after 1 h 50 min of work and 1 h 52 min of waiting and breaks. Another 17 minutes, until 14:46, went into a clearer page layout and a check of these documents. That makes 2 h 7 min of work, without the deployment. Every step, with its commits and tools, is in [docs/PROCESS.md](docs/PROCESS.md).
 
 **The idea.** The model reads, code decides. Claude turns each log entry into a small labelled fact with an exact quote. Plain, tested code checks that fact against its source, links nights, and decides state, priority and flags. The rules are in [docs/PLAN.md](docs/PLAN.md).
 
 ## Built
 
 - `POST /handover` (NestJS): events and free text in, an action-first handover out, with the original text behind every item.
-- A page (Next.js) to choose a morning, see what to act on, filter the rest, and open the original notes. Loading, failure and retry are visible.
+- A page (Next.js) with a tab for Act now, Pending, FYI and Not shown. It opens on Act now, which no filter can hide. Original notes open in a modal. Loading, failure and retry are visible.
 - `GET /health` for monitoring, and the API contract at `/doc`. A test compares the contract with a real response.
 - One JSON log line per step: which hotel, which night, which entries, which rule decided each item, and why a statement was rejected.
 - Input checks, security headers, a 1 MB body limit, and 10 handovers a minute per client.
@@ -40,14 +40,14 @@
 
 ## Where AI helped
 
-Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: separate sessions that had not written the code were asked to break it, three times. The first round found 12 problems. The second found that 5 of those fixes were incomplete and that they had added 8 new problems. The third checked a fix made after the first real run and found 6 more, three of which could hide an open problem. All became tests. The tools are listed in [docs/PROCESS.md](docs/PROCESS.md).
+Claude Code wrote most of the code and tests from a plan approved before building. It helped most as a reviewer: separate sessions that had not written the code were asked to break it, four times. The first round found 12 problems. The second found that 5 of those fixes were incomplete and that they had added 8 new problems. The third checked a fix made after the first real run and found 6 more, three of which could hide an open problem. The fourth looked at the new page layout and found 10, such as a date list that stayed open in Safari. Each fix in behaviour got a test. The tools are listed in [docs/PROCESS.md](docs/PROCESS.md).
 
 **One claim that was checked.** The first version assumed that one topic in one room is one problem.
 
 - **Checked against:** two faults in room 501, a toilet overflowing at 01:00 and a TV remote missing at 02:00.
 - **Command:** `pnpm --filter api exec vitest run src/handover/domain/items.spec.ts -t "two"`
-- **Result:** at commit `8647909` the handover only said "The TV remote is missing". The toilet was hidden inside the notes.
-- **Corrected in:** `2ed639e`, which showed both, and `98314e8`, which gave each problem its own history. The first fix matched problems on any shared word, so "Maintenance replaced the TV remote" could close "Toilet overflowing, maintenance not reached".
+- **Result:** it passes today. The same two faults on commit `8647909` gave one item that only said "The TV remote is missing". The toilet was hidden inside the notes.
+- **Corrected in:** `2ed639e`, which named both in one item, and `98314e8`, which gave each problem its own history. The first fix matched problems on any shared word, so "Maintenance replaced the TV remote" could close "Toilet overflowing, maintenance not reached".
 
 ## Limits on unseen input
 
@@ -86,4 +86,4 @@ Details, screenshots and a run on an invented hotel are in [qa/README.md](qa/REA
 ## Unfinished
 
 - Not deployed yet. A local Vercel build found two imports that would have stopped the deployment and a docs page without its files. Both are fixed, and the built bundle was started and tested on this machine.
-- A handover takes 15 to 30 seconds the first time a night is read. Hours 3 to 6 move that to a schedule.
+- A handover takes 15 to 35 seconds the first time a night is read. Hours 3 to 6 move that to a schedule.
