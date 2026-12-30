@@ -36,6 +36,9 @@ describe('API contract', () => {
   it('shows the contract as a page', async () => {
     const page = await request(app.getHttpServer()).get('/doc').expect(200);
     expect(page.text).toContain('Night-shift handover API');
+    for (const file of ['swagger-ui.css', 'swagger-ui-bundle.js']) {
+      await request(app.getHttpServer()).get(`/doc/${file}`).expect(200);
+    }
   });
 
   it('matches what the handover really returns', async () => {
