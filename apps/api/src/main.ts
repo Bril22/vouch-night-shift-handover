@@ -12,4 +12,5 @@ async function bootstrap() {
   setupApp(app, { webOrigin: process.env.WEB_ORIGIN, proxies: process.env.VERCEL ? 1 : 0 });
   await app.listen(process.env.PORT ?? 4000);
 }
-await bootstrap();
+// No await: Vercel serves requests only after this file has finished loading.
+void bootstrap();
