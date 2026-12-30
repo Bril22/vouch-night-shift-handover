@@ -1,5 +1,6 @@
 packages:
   - apps/*
+  - qa
 allowBuilds:
   '@scarf/scarf': false
   sharp: false

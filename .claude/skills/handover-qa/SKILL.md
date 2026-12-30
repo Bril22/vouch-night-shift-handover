@@ -12,7 +12,7 @@ Compiling is not working. Paste the command and its output for every claim.
 3. Walk through `docs/SCENARIOS.md` line by line. Tick only what you saw.
 4. Send the same request twice. States, priorities, refs and actions must match.
 5. Send the failure cases: malformed JSON, `2026-02-30`, a timestamp without an offset, `events` as a string, an empty feed, a failing model.
-6. In the page: choose a date, open evidence, break the API and retry, check 375px width.
+6. Run `pnpm --filter qa e2e` after a web build, and look at the new screenshots in `qa/screenshots`. After a prompt change, save new real answers in `qa/responses` first.
 7. After a deploy, repeat 2 to 5 against the public URL with `curl`.
 
 Report what passed, what failed and what was not checked.

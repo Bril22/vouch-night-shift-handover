@@ -1,0 +1,724 @@
+{
+  "requestId": "bcf7c803-9881-4360-8e06-61bd25414a7e",
+  "hotel": {
+    "id": "lumen-sg",
+    "name": "Lumen Boutique Hotel"
+  },
+  "morningDate": "2026-05-29",
+  "items": [
+    {
+      "id": "deposit-220",
+      "text": "Room 220: Deposit refund (SGD 100) and an invoice requested by Daniel Foo, who is leaving at 05:30.",
+      "priority": "act",
+      "state": "new_tonight",
+      "refs": ["evt_0017"],
+      "rooms": ["220"],
+      "action": "Refund the SGD 100 deposit and provide an invoice.",
+      "flags": [],
+      "history": [
+        {
+          "ref": "evt_0017",
+          "morning": "2026-05-29",
+          "text": "Deposit refund (SGD 100) and an invoice requested by Daniel Foo, who is leaving at 05:30."
+        }
+      ]
+    },
+    {
+      "id": "health-301",
+      "text": "Room 301: Mei Lin Chua felt unwell and asked for medication. Staff advised her; she declined an ambulance and said she was okay.",
+      "priority": "act",
+      "state": "new_tonight",
+      "refs": ["evt_0016"],
+      "rooms": ["301"],
+      "action": null,
+      "flags": [],
+      "history": [
+        {
+          "ref": "evt_0016",
+          "morning": "2026-05-29",
+          "text": "Mei Lin Chua felt unwell and asked for medication. Staff advised her; she declined an ambulance and said she was okay."
+        }
+      ]
+    },
+    {
+      "id": "immigration_reporting-204",
+      "text": "Room 204: Passport of Tan Wei Ming not scanned into the immigration reporting system because the scanner was offline. Still needs to be scanned and submitted.",
+      "priority": "act",
+      "state": "still_open",
+      "refs": ["evt_0003"],
+      "rooms": ["204"],
+      "action": "Scan the passport and submit it to the immigration reporting system.",
+      "flags": [],
+      "history": [
+        {
+          "ref": "evt_0003",
+          "morning": "2026-05-26",
+          "text": "Passport of Tan Wei Ming not scanned into the immigration reporting system because the scanner was offline. Still needs to be scanned and submitted."
+        }
+      ]
+    },
+    {
+      "id": "immigration_reporting-207-210-211",
+      "text": "Rooms 207, 210, 211: Immigration scanner offline again. 3 passports could not be scanned \"tonight\" and still need scanning and submitting.",
+      "priority": "act",
+      "state": "still_open",
+      "refs": ["evt_0009"],
+      "rooms": ["207", "210", "211"],
+      "action": "Scan and submit the 3 passports.",
+      "flags": [],
+      "history": [
+        {
+          "ref": "evt_0009",
+          "morning": "2026-05-27",
+          "text": "Immigration scanner offline again. 3 passports could not be scanned \"tonight\" and still need scanning and submitting."
+        }
+      ]
+    },
+    {
+      "id": "locked_belongings-208",
+      "text": "Room 208: Safe will not open with guest's passport and some cash inside; resetting the code failed. He checks out early \"tomorrow\" morning for a flight.",
+      "priority": "act",
+      "state": "still_open",
+      "refs": ["log-2026-05-28-10"],
+      "rooms": ["208"],
+      "action": "Get maintenance or the safe company to open the safe as soon as possible.",
+      "flags": [
+        {
+          "code": "ambiguous_date",
+          "message": "\"tomorrow\" (明天一早) was written on the night ending 28 May, so it can mean 28 May or 29 May."
+        }
+      ],
+      "history": [
+        {
+          "ref": "log-2026-05-28-10",
+          "morning": "2026-05-28",
+          "text": "Safe will not open with guest's passport and some cash inside; resetting the code failed. He checks out early \"tomorrow\" morning for a flight."
+        }
+      ]
+    },
+    {
+      "id": "charge-312",
+      "text": "Room 312: No-show charge from Wednesday's shift disputed: Lim Boon Heng claims he phoned to cancel at 21:00, within the cancellation window. Staff could not verify overnight.",
+      "priority": "pending",
+      "state": "new_tonight",
+      "refs": ["evt_0010", "log-2026-05-28-06", "evt_0012"],
+      "rooms": ["312"],
+      "action": "Investigate before the no-show charge is confirmed or reversed.",
+      "flags": [
+        {
+          "code": "unverified_claim",
+          "message": "This rests on a claim that staff could not verify."
+        },
+        {
+          "code": "reopened",
+          "message": "Marked settled on the night ending 28 May, then raised again."
+        }
+      ],
+      "history": [
+        {
+          "ref": "evt_0010",
+          "morning": "2026-05-27",
+          "text": "No-show charge undecided: Lim Boon Heng did not arrive by 02:00 cutoff. Booking terms allow a 1-night charge; not yet charged."
+        },
+        {
+          "ref": "log-2026-05-28-06",
+          "morning": "2026-05-28",
+          "text": "No-show on a guaranteed booking was charged one night under the booking terms; staff say the matter is settled."
+        },
+        {
+          "ref": "evt_0012",
+          "morning": "2026-05-29",
+          "text": "No-show charge from Wednesday's shift disputed: Lim Boon Heng claims he phoned to cancel at 21:00, within the cancellation window. Staff could not verify overnight."
+        }
+      ]
+    },
+    {
+      "id": "service_complaint-evt_0015",
+      "text": "Guest angry about breakfast: says someone promised 6am opening, but the kitchen was not open. The entry gives no guest name or room.",
+      "priority": "pending",
+      "state": "new_tonight",
+      "refs": ["evt_0015"],
+      "rooms": [],
+      "action": null,
+      "flags": [
+        {
+          "code": "unverified_claim",
+          "message": "This rests on a claim that staff could not verify."
+        },
+        {
+          "code": "unclear",
+          "message": "The note is unclear."
+        },
+        {
+          "code": "missing_room",
+          "message": "No room or guest is recorded."
+        }
+      ],
+      "history": [
+        {
+          "ref": "evt_0015",
+          "morning": "2026-05-29",
+          "text": "Guest angry about breakfast: says someone promised 6am opening, but the kitchen was not open. The entry gives no guest name or room."
+        }
+      ]
+    },
+    {
+      "id": "room_fault-112",
+      "text": "Room 112: Aircon still broken: maintenance says it's the compressor and the part must be ordered, taking a few days. Room stays out of order; original guest still in 115.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["evt_0002", "log-2026-05-28-04"],
+      "rooms": ["112"],
+      "action": "Order in the compressor part and keep the room out of order for now.",
+      "flags": [],
+      "history": [
+        {
+          "ref": "evt_0002",
+          "morning": "2026-05-26",
+          "text": "Aircon not cooling and needs repair. Room marked OUT OF ORDER; guest Sarah Wong moved to room 115 for the night."
+        },
+        {
+          "ref": "log-2026-05-28-04",
+          "morning": "2026-05-28",
+          "text": "Aircon still broken: maintenance says it's the compressor and the part must be ordered, taking a few days. Room stays out of order; original guest still in 115."
+        }
+      ]
+    },
+    {
+      "id": "deposit-309",
+      "text": "Room 309: Still no deposit on file; issue open since Tuesday. Guest came in very late and staff did not want to chase him at 2am.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["evt_0007", "log-2026-05-28-08"],
+      "rooms": ["309"],
+      "action": "Settle the outstanding deposit with the guest.",
+      "flags": [
+        {
+          "code": "date_passed",
+          "message": "The date in the note has passed (27 May) and no outcome is logged."
+        }
+      ],
+      "history": [
+        {
+          "ref": "evt_0007",
+          "morning": "2026-05-27",
+          "text": "No deposit collected: card declined for SGD 100. Jaydeep Suthkumar says he will settle \"in the morning\"."
+        },
+        {
+          "ref": "log-2026-05-28-08",
+          "morning": "2026-05-28",
+          "text": "Still no deposit on file; issue open since Tuesday. Guest came in very late and staff did not want to chase him at 2am."
+        }
+      ]
+    },
+    {
+      "id": "identity_check-309",
+      "text": "Room 309: Booking name 'J. Suthar' did not match passport 'Jaydeep Suthkumar'. Staff verified confirmation email and selfie, allowed entry; OTA confirmation still needed.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["evt_0006"],
+      "rooms": ["309"],
+      "action": "Confirm the booking name with the OTA.",
+      "flags": [
+        {
+          "code": "contradicts_record",
+          "message": "What staff saw does not match the record."
+        }
+      ],
+      "history": [
+        {
+          "ref": "evt_0006",
+          "morning": "2026-05-27",
+          "text": "Booking name 'J. Suthar' did not match passport 'Jaydeep Suthkumar'. Staff verified confirmation email and selfie, allowed entry; OTA confirmation still needed."
+        }
+      ]
+    },
+    {
+      "id": "equipment_fault-log-2026-05-28-11",
+      "text": "Coffee machine in the back is acting up; staff left it for the daytime team.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["log-2026-05-28-11"],
+      "rooms": [],
+      "action": "Deal with the coffee machine during the daytime.",
+      "flags": [],
+      "history": [
+        {
+          "ref": "log-2026-05-28-11",
+          "morning": "2026-05-28",
+          "text": "Coffee machine in the back is acting up; staff left it for the daytime team."
+        }
+      ]
+    },
+    {
+      "id": "room_fault-log-2026-05-28-07",
+      "text": "Wifi kept dropping for an upper floor guest around 3am; room number not caught. Staff assume it sorted itself out because the guest never came back.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["log-2026-05-28-07"],
+      "rooms": [],
+      "action": null,
+      "flags": [
+        {
+          "code": "unclear",
+          "message": "The note is unclear."
+        },
+        {
+          "code": "assumed_fix",
+          "message": "Staff assumed this was fixed. Nobody confirmed it."
+        },
+        {
+          "code": "missing_room",
+          "message": "No room or guest is recorded."
+        }
+      ],
+      "history": [
+        {
+          "ref": "log-2026-05-28-07",
+          "morning": "2026-05-28",
+          "text": "Wifi kept dropping for an upper floor guest around 3am; room number not caught. Staff assume it sorted itself out because the guest never came back."
+        }
+      ]
+    },
+    {
+      "id": "stay-205",
+      "text": "Room 205: Room looks empty, but the system shows Mr Chen in-house: door ajar, bed unused, no luggage. Staff suspect an unrecorded early check-out.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["evt_0024", "log-2026-05-28-09"],
+      "rooms": ["205"],
+      "action": "Reconcile Mr Chen's status before billing him further for the room.",
+      "flags": [
+        {
+          "code": "contradicts_record",
+          "message": "What staff saw does not match the record."
+        }
+      ],
+      "history": [
+        {
+          "ref": "evt_0024",
+          "morning": "2026-05-27",
+          "text": "Daniel Chen checked in for 4 nights through Saturday 30 May. Deposit SGD 100 taken on card; system shows in-house until checkout Saturday morning."
+        },
+        {
+          "ref": "log-2026-05-28-09",
+          "morning": "2026-05-28",
+          "text": "Room looks empty, but the system shows Mr Chen in-house: door ajar, bed unused, no luggage. Staff suspect an unrecorded early check-out."
+        }
+      ]
+    },
+    {
+      "id": "stay-210",
+      "text": "Room 210: Late check-in around 1am, all fine, deposit taken.",
+      "priority": "pending",
+      "state": "still_open",
+      "refs": ["log-2026-05-28-02", "evt_0009"],
+      "rooms": ["210"],
+      "action": null,
+      "flags": [
+        {
+          "code": "room_in_use",
+          "message": "An entry from the night ending 27 May has an open matter for a guest in this room, and no checkout is logged. Confirm who is in the room."
+        }
+      ],
+      "history": [
+        {
+          "ref": "evt_0009",
+          "morning": "2026-05-27",
+          "text": "Immigration scanner offline again. 3 passports could not be scanned \"tonight\" and still need scanning and submitting."
+        },
+        {
+          "ref": "log-2026-05-28-02",
+          "morning": "2026-05-28",
+          "text": "Late check-in around 1am, all fine, deposit taken."
+        }
+      ]
+    },
+    {
+      "id": "water_leak-215",
+      "text": "Room 215: 2nd floor corridor leak is resolved: building management attended, the leak stopped, and the area is mopped and dry.",
+      "priority": "fyi",
+      "state": "newly_resolved",
+      "refs": ["evt_0008", "log-2026-05-28-05", "evt_0013"],
+      "rooms": ["215"],
+      "action": null,
+      "flags": [],
+      "history": [
+        {
+          "ref": "evt_0008",
+          "morning": "2026-05-27",
+          "text": "Water leak in 2nd floor corridor. Wet-floor sign placed; staff could not reach maintenance overnight."
+        },
+        {
+          "ref": "log-2026-05-28-05",
+          "morning": "2026-05-28",
+          "text": "2nd floor corridor leak got worse and is soaking the carpet; bucket and wet floor sign in place. Building management promised someone, but no one came."
+        },
+        {
+          "ref": "evt_0013",
+          "morning": "2026-05-29",
+          "text": "2nd floor corridor leak is resolved: building management attended, the leak stopped, and the area is mopped and dry."
+        }
+      ]
+    }
+  ],
+  "sources": {
+    "evt_0002": {
+      "kind": "event",
+      "text": "Aircon not cooling. Guest moved to room 115 for the night. Room 112 marked OUT OF ORDER. Needs aircon repair.",
+      "heading": null,
+      "morning": "2026-05-26",
+      "timestamp": "2026-05-26T00:20:00+08:00",
+      "type": "maintenance",
+      "room": "112",
+      "guest": "Sarah Wong",
+      "status": "unresolved",
+      "localTime": "2026-05-26 00:20"
+    },
+    "evt_0003": {
+      "kind": "event",
+      "text": "Passport not scanned into immigration reporting system - scanner was offline. Needs to be scanned and submitted.",
+      "heading": null,
+      "morning": "2026-05-26",
+      "timestamp": "2026-05-26T00:35:00+08:00",
+      "type": "compliance",
+      "room": "204",
+      "guest": "Tan Wei Ming",
+      "status": "unresolved",
+      "localTime": "2026-05-26 00:35"
+    },
+    "evt_0024": {
+      "kind": "event",
+      "text": "Checked in, staying 4 nights through Saturday 30 May. Deposit SGD 100 taken on card. System shows the room in-house until checkout Saturday morning.",
+      "heading": null,
+      "morning": "2026-05-27",
+      "timestamp": "2026-05-26T23:25:00+08:00",
+      "type": "check_in",
+      "room": "205",
+      "guest": "Daniel Chen",
+      "status": "resolved",
+      "localTime": "2026-05-26 23:25"
+    },
+    "evt_0006": {
+      "kind": "event",
+      "text": "Booking name 'J. Suthar' did not match passport 'Jaydeep Suthkumar'. Verified booking confirmation email and selfie against passport, allowed entry. Morning team to confirm with OTA. Guest staying 4 nights.",
+      "heading": null,
+      "morning": "2026-05-27",
+      "timestamp": "2026-05-26T23:50:00+08:00",
+      "type": "check_in_issue",
+      "room": "309",
+      "guest": "Jaydeep Suthkumar",
+      "status": "pending",
+      "localTime": "2026-05-26 23:50"
+    },
+    "evt_0007": {
+      "kind": "event",
+      "text": "Card declined for SGD 100 deposit. Guest says will settle in the morning. No deposit collected.",
+      "heading": null,
+      "morning": "2026-05-27",
+      "timestamp": "2026-05-27T00:15:00+08:00",
+      "type": "deposit_issue",
+      "room": "309",
+      "guest": "Jaydeep Suthkumar",
+      "status": "unresolved",
+      "localTime": "2026-05-27 00:15"
+    },
+    "evt_0008": {
+      "kind": "event",
+      "text": "Water leak in 2nd floor corridor near room 215. Wet-floor sign placed. Could not reach maintenance overnight. Needs follow-up.",
+      "heading": null,
+      "morning": "2026-05-27",
+      "timestamp": "2026-05-27T01:40:00+08:00",
+      "type": "facilities",
+      "room": null,
+      "guest": null,
+      "status": "unresolved",
+      "localTime": "2026-05-27 01:40"
+    },
+    "evt_0009": {
+      "kind": "event",
+      "text": "Immigration scanner offline again. 3 passports could not be scanned tonight: rooms 207, 210, 211. All need scanning and submitting.",
+      "heading": null,
+      "morning": "2026-05-27",
+      "timestamp": "2026-05-27T02:05:00+08:00",
+      "type": "compliance",
+      "room": null,
+      "guest": null,
+      "status": "unresolved",
+      "localTime": "2026-05-27 02:05"
+    },
+    "evt_0010": {
+      "kind": "event",
+      "text": "Guaranteed booking, 1 night. Did not arrive by 02:00 cutoff. Booking terms allow a 1-night no-show charge. NOT yet charged - leaving for morning team to decide.",
+      "heading": null,
+      "morning": "2026-05-27",
+      "timestamp": "2026-05-27T02:30:00+08:00",
+      "type": "no_show",
+      "room": "312",
+      "guest": "Lim Boon Heng",
+      "status": "unresolved",
+      "localTime": "2026-05-27 02:30"
+    },
+    "log-2026-05-28-02": {
+      "kind": "prose",
+      "text": "Pretty quiet night overall. One late check-in around 1am, gentleman in 210, all fine, deposit taken.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-04": {
+      "kind": "prose",
+      "text": "Room 112 aircon — maintenance finally came to look at it tonight. Bad news, he says it's the compressor and the part needs to be ordered in, will take a few days. So 112 stays out of order for now. The guest who was originally in there is fine, still in 115.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-05": {
+      "kind": "prose",
+      "text": "The leak in the 2nd floor corridor (near 215) got worse tonight — there was a steady drip and the carpet was getting soaked, so I put a bucket down and moved the wet floor sign. I tried the maintenance line and the building management emergency number, eventually got through to building management who said they'd send someone but no one came before I left. Still not fixed. Please chase this first thing, it's right outside a guest room.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-06": {
+      "kind": "prose",
+      "text": "312 那个 no-show（昨晚的 guaranteed booking）— 我已经按 booking terms 帮他收了一晚的费用了，这件事 settle 了。",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-07": {
+      "kind": "prose",
+      "text": "Someone called down from one of the upper floor rooms around 3am complaining the wifi kept dropping. I couldn't catch which room it was and the line cut off, they said they'd come back down if it was still bad but they never did, so I assume it sorted itself out.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-08": {
+      "kind": "prose",
+      "text": "309 — the guy with the deposit issue from Tuesday is still not settled, he came in very late and I didn't want to chase him at 2am. Still no deposit on file. Passing it on again.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-09": {
+      "kind": "prose",
+      "text": "Did my rounds on the 2nd floor and noticed 205 had the door ajar, bed clearly not slept in, no luggage anywhere in the room. The system still shows Mr Chen in 205 as in-house, but it looks like nobody's been in there for a day or two. Flagging in case he checked out early and it never got recorded — someone should reconcile this before we keep billing him for the room.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-10": {
+      "kind": "prose",
+      "text": "208 房的客人刚才下来说房间的保险箱打不开了，他的护照和一些现金锁在里面，明天一早要退房赶飞机。试过重设密码也不行，要尽快找维修或保险箱公司来开，不然他走不了。",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "log-2026-05-28-11": {
+      "kind": "prose",
+      "text": "That's it from me. Coffee machine in the back is acting up too but that's a daytime problem.",
+      "heading": null,
+      "morning": "2026-05-28",
+      "timestamp": null,
+      "type": null,
+      "room": null,
+      "guest": null,
+      "status": null,
+      "localTime": null
+    },
+    "evt_0012": {
+      "kind": "event",
+      "text": "Re: the no-show charge applied during Wednesday's shift. Guest called the hotel line and disputes the charge - says he phoned to cancel at 21:00, which he claims is within the cancellation window. Could not verify overnight. Needs investigation before charge is confirmed or reversed.",
+      "heading": null,
+      "morning": "2026-05-29",
+      "timestamp": "2026-05-28T23:30:00+08:00",
+      "type": "finance_note",
+      "room": "312",
+      "guest": "Lim Boon Heng",
+      "status": "pending",
+      "localTime": "2026-05-28 23:30"
+    },
+    "evt_0013": {
+      "kind": "event",
+      "text": "Update on the 2nd floor corridor leak near room 215: building management attended, leak stopped, area mopped and dry. Resolved.",
+      "heading": null,
+      "morning": "2026-05-29",
+      "timestamp": "2026-05-29T00:10:00+08:00",
+      "type": "facilities",
+      "room": null,
+      "guest": null,
+      "status": "resolved",
+      "localTime": "2026-05-29 00:10"
+    },
+    "evt_0015": {
+      "kind": "event",
+      "text": "guest angry abt breakfast, said someone promised 6am opening, kitchen not open",
+      "heading": null,
+      "morning": "2026-05-29",
+      "timestamp": "2026-05-29T02:15:00+08:00",
+      "type": "complaint",
+      "room": null,
+      "guest": null,
+      "status": "unresolved",
+      "localTime": "2026-05-29 02:15"
+    },
+    "evt_0016": {
+      "kind": "event",
+      "text": "Guest felt unwell, asked for medication. Advised, declined ambulance, said she was okay. Logged for awareness.",
+      "heading": null,
+      "morning": "2026-05-29",
+      "timestamp": "2026-05-29T03:05:00+08:00",
+      "type": "incident",
+      "room": "301",
+      "guest": "Mei Lin Chua",
+      "status": "pending",
+      "localTime": "2026-05-29 03:05"
+    },
+    "evt_0017": {
+      "kind": "event",
+      "text": "Guest leaving 05:30, requested deposit refund (SGD 100) and an invoice.",
+      "heading": null,
+      "morning": "2026-05-29",
+      "timestamp": "2026-05-29T04:50:00+08:00",
+      "type": "early_checkout_request",
+      "room": "220",
+      "guest": "Daniel Foo",
+      "status": "pending",
+      "localTime": "2026-05-29 04:50"
+    }
+  },
+  "warnings": [],
+  "omitted": [
+    {
+      "sourceId": "log-introduction-01",
+      "reason": "introduction",
+      "text": "Night logs — Lumen Boutique Hotel"
+    },
+    {
+      "sourceId": "log-introduction-02",
+      "reason": "introduction",
+      "text": "> Some nights the front-desk system is down or a relief staffer is covering, and the shift gets written up as free text instead of logged in the system. These prose logs are part of the same handover history and need to be reconciled with the structured events in `events.json`."
+    },
+    {
+      "sourceId": "log-introduction-03",
+      "reason": "introduction",
+      "text": "Night of Wed 27 May → morning Thu 28 May (relief cover — system was down)"
+    },
+    {
+      "sourceId": "evt_0014",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0018",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0019",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0020",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0021",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0022",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0023",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0025",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "evt_0026",
+      "reason": "after_cutoff",
+      "text": null
+    },
+    {
+      "sourceId": "log-2026-05-28-03",
+      "reason": "nothing_to_report",
+      "text": "Few things to pass on:"
+    },
+    {
+      "sourceId": "evt_0001",
+      "reason": "closed_on_earlier_night",
+      "text": "Late check-in, smooth. Keycard issued. Deposit SGD 100 taken on card."
+    },
+    {
+      "sourceId": "evt_0004",
+      "reason": "closed_on_earlier_night",
+      "text": "Noise complaint about room 210. Called 210, occupants apologised, noise stopped."
+    },
+    {
+      "sourceId": "evt_0005",
+      "reason": "closed_on_earlier_night",
+      "text": "Guest lost keycard. Reissued after ID check, old card deactivated."
+    },
+    {
+      "sourceId": "evt_0011",
+      "reason": "closed_on_earlier_night",
+      "text": "Walk-in wanted a room, hotel full. Turned away politely, recommended nearby property."
+    },
+    {
+      "sourceId": "log-2026-05-28-01",
+      "reason": "closed_on_earlier_night",
+      "text": "Hi all, covering tonight, system was down most of the shift so writing this up by hand, sorry if messy."
+    }
+  ]
+}
