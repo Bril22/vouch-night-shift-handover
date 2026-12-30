@@ -1,0 +1,52 @@
+import type { Entry } from '../src/handover/domain/entry.js';
+import type { Fact, FactReading } from '../src/handover/domain/fact.js';
+
+export function makeEntry(change: Partial<Entry> = {}): Entry {
+  return {
+    id: 'evt_1',
+    kind: 'event',
+    text: 'Aircon not cooling in 501.',
+    morning: '2026-05-30',
+    timestamp: '2026-05-30T01:00:00+08:00',
+    type: 'maintenance',
+    room: '501',
+    guest: null,
+    status: 'unresolved',
+    isDated: true,
+    ...change,
+  };
+}
+
+export function makeReading(change: Partial<FactReading> = {}): FactReading {
+  return {
+    quote: 'Aircon not cooling',
+    summary: 'The aircon is not cooling.',
+    topic: 'room_fault',
+    rooms: ['501'],
+    effect: 'opens',
+    action: null,
+    dates: [],
+    deadlineHours: null,
+    gaps: [],
+    ...change,
+  };
+}
+
+export function makeFact(
+  { entry, ...change }: Partial<Omit<Fact, 'entry'>> & { entry?: Partial<Entry> } = {},
+): Fact {
+  const source = makeEntry(entry);
+  return {
+    entry: source,
+    summary: 'The aircon is not cooling.',
+    isVerified: true,
+    topic: 'room_fault',
+    rooms: source.room ? [source.room] : [],
+    effect: 'opens',
+    action: null,
+    dates: [],
+    deadlineHours: null,
+    gaps: [],
+    ...change,
+  };
+}
