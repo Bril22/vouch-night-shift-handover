@@ -1,6 +1,6 @@
 # Plan
 
-Status: waiting for approval. Work started 30 Dec 2026, 10:39 (Jakarta).
+Status: approved by Bril before building. Work started 30 Dec 2026, 10:39 (Jakarta).
 
 ## Idea
 
@@ -45,7 +45,7 @@ Reading each night separately means an old night gives the same facts whichever 
 
 ## Flags
 
-Written by code from templates, so they read the same every time: missing room or guest, no evidence or approval, assumed fix, date with two readings, date already passed with no outcome, reporting deadline passed, reopened after being marked settled, status field disagrees with the text, check-in to a room already in use, text aimed at the tool.
+Written by code from templates, so they read the same every time: missing room or guest, no evidence or approval, assumed fix, date with two readings, date already passed with no outcome, reporting deadline passed, reopened after being marked settled, status field disagrees with the text, check-in while an earlier guest matter in that room is still open and no checkout is logged, text aimed at the tool.
 
 ## Expected result on the sample
 

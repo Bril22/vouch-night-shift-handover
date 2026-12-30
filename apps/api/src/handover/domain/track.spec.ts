@@ -96,6 +96,15 @@ describe('findUnfinishedStays', () => {
     });
     expect(findUnfinishedStays(buildTracks([same, checkIn]), () => true)).toEqual([]);
   });
+
+  it('accepts a finished checkout between the two, but not a requested one', () => {
+    const checkOut = (status: string) =>
+      makeFact({ topic: 'check_out', entry: nightOf('2026-05-27', { id: 'evt_out', status }) });
+    const find = (status: string) =>
+      findUnfinishedStays(buildTracks([passport, checkOut(status), checkIn]), () => true);
+    expect(find('resolved')).toEqual([]);
+    expect(find('pending')).toHaveLength(1);
+  });
 });
 
 describe('guest comparison', () => {

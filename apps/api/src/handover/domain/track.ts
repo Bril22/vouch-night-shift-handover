@@ -74,8 +74,19 @@ export function findUnfinishedStays(
         );
         const earlier = matter?.facts.filter(({ entry }) => entry.morning <= before).at(-1);
         if (!earlier || isSameGuest(checkIn.entry, earlier.entry)) return [];
+        if (hasCheckoutBetween(stay, earlier, checkIn)) return [];
         return [{ checkIn, earlier }];
       }),
+  );
+}
+
+function hasCheckoutBetween(stay: Track, earlier: Fact, checkIn: Fact): boolean {
+  return stay.facts.some(
+    (fact) =>
+      fact.topic === 'check_out' &&
+      signalOf(fact) !== 'open' &&
+      compareEntries(earlier.entry, fact.entry) <= 0 &&
+      compareEntries(fact.entry, checkIn.entry) <= 0,
   );
 }
 
