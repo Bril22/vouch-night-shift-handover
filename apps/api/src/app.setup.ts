@@ -1,6 +1,13 @@
 import { ValidationPipe } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import helmet from 'helmet';
+import {
+  contentSecurityPolicy,
+  referrerPolicy,
+  strictTransportSecurity,
+  xContentTypeOptions,
+  xFrameOptions,
+  xPoweredBy,
+} from 'helmet';
 import { ErrorFilter } from './common/error.filter.js';
 import { requestId } from './common/request-id.middleware.js';
 import { setupDocs } from './docs/docs.setup.js';
@@ -16,9 +23,16 @@ export function setupApp(
 ): void {
   app.set('trust proxy', proxies);
   app.use(requestId);
-  app.use(helmet());
+  app.use(
+    contentSecurityPolicy(),
+    referrerPolicy(),
+    strictTransportSecurity(),
+    xContentTypeOptions(),
+    xFrameOptions(),
+    xPoweredBy(),
+  );
   app.enableCors({
-    origin: webOrigin.split(','),
+    origin: webOrigin.split(',').map((origin) => origin.trim()),
     methods: ['GET', 'POST'],
     exposedHeaders: ['x-request-id'],
   });

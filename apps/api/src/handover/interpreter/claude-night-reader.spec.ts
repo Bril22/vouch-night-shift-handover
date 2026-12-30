@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { Anthropic } from '@anthropic-ai/sdk';
 import { makeEntry, makeReading } from '../../../test/builders.js';
 import { ClaudeNightReader, describeFailure } from './claude-night-reader.js';
 import { GenerationFailedError } from './night-reader.js';

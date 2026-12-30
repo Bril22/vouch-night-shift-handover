@@ -1,4 +1,4 @@
-import Anthropic from '@anthropic-ai/sdk';
+import { Anthropic } from '@anthropic-ai/sdk';
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { HandoverController } from './handover.controller.js';
