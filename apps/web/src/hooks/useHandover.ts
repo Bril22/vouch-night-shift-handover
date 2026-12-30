@@ -9,6 +9,7 @@ export function useHandover(input: NightInput, morningDate: string) {
     queryKey: ['handover', input.hotel.id, morningDate],
     queryFn: ({ signal }) => fetchHandover(input, morningDate, signal),
     enabled: morningDate !== '',
+    networkMode: 'always',
     staleTime: Infinity,
     retry: false,
   });

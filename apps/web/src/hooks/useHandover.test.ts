@@ -1,3 +1,4 @@
+import { onlineManager } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { fetchHandover } from '@/lib/api';
 import type { NightInput } from '@/lib/types';
@@ -39,6 +40,14 @@ describe('useHandover', () => {
     const { result } = renderFor('2026-05-30');
     await waitFor(() => expect(result.current.isError).toBe(true));
     expect(fetchMock).toHaveBeenCalledOnce();
+  });
+
+  it('fails visibly when the browser is offline, instead of waiting in silence', async () => {
+    onlineManager.setOnline(false);
+    fetchMock.mockRejectedValue(new Error('offline'));
+    const { result } = renderFor('2026-05-30');
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    onlineManager.setOnline(true);
   });
 
   it('cancels the request when another morning is chosen, and waits for one', () => {
