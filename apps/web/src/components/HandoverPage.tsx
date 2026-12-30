@@ -1,10 +1,13 @@
 'use client';
 
 import { useState } from 'react';
-import { type HandoverStatus, useHandover } from '@/hooks/useHandover';
+import { useHandover } from '@/hooks/useHandover';
+import { HandoverRequestError } from '@/lib/api';
 import { formatMorning } from '@/lib/mornings';
 import type { NightInput } from '@/lib/types';
 import { HandoverReport } from './HandoverReport';
+import { HandoverSkeleton } from './HandoverSkeleton';
+import { SelectField } from './ui/SelectField';
 
 interface Props {
   input: NightInput;
@@ -13,58 +16,38 @@ interface Props {
 
 export function HandoverPage({ input, mornings }: Props) {
   const [morning, setMorning] = useState(mornings[0] ?? '');
-  const { status, load } = useHandover(input);
-
-  const chooseMorning = (next: string) => {
-    setMorning(next);
-    void load(next);
-  };
+  const { data, error, isFetching, refetch } = useHandover(input, morning);
 
   return (
     <main>
       <header>
-        <h1>{input.hotel.name}</h1>
-        <div className="controls">
-          <label htmlFor="morning">Handover for</label>
-          <select
-            id="morning"
-            value={morning}
-            onChange={(event) => chooseMorning(event.target.value)}
-          >
-            {mornings.map((option) => (
-              <option key={option} value={option}>
-                {formatMorning(option)}
-              </option>
-            ))}
-          </select>
-          {status.name === 'idle' && (
-            <button type="button" onClick={() => void load(morning)}>
-              Show handover
-            </button>
-          )}
+        <div>
+          <p className="muted">Night-shift handover</p>
+          <h1>{input.hotel.name}</h1>
         </div>
+        <SelectField
+          label="Morning"
+          value={morning}
+          options={mornings.map((value) => ({ value, label: formatMorning(value) }))}
+          onChange={setMorning}
+        />
       </header>
-      <StatusView status={status} onRetry={() => void load(morning)} />
+      {isFetching && <HandoverSkeleton />}
+      {error && !isFetching && <LoadFailure error={error} onRetry={() => void refetch()} />}
+      {data && !isFetching && <HandoverReport key={morning} handover={data} />}
     </main>
   );
 }
 
-function StatusView({ status, onRetry }: { status: HandoverStatus; onRetry: () => void }) {
+function LoadFailure({ error, onRetry }: { error: Error; onRetry: () => void }) {
+  const known = error instanceof HandoverRequestError ? error : null;
   return (
-    <>
-      <p role="status" className="status">
-        {status.name === 'loading' && 'Reading the night logs. This can take up to a minute.'}
-      </p>
-      {status.name === 'failed' && (
-        <div role="alert" className="failure">
-          <p>{status.message}</p>
-          {status.requestId && <p className="request-id">Request {status.requestId}</p>}
-          <button type="button" onClick={onRetry}>
-            Try again
-          </button>
-        </div>
-      )}
-      {status.name === 'done' && <HandoverReport handover={status.handover} />}
-    </>
+    <div role="alert" className="notice">
+      <p>{known?.message ?? 'Something went wrong while loading the handover.'}</p>
+      {known?.requestId && <p className="muted">Request {known.requestId}</p>}
+      <button type="button" onClick={onRetry}>
+        Try again
+      </button>
+    </div>
   );
 }

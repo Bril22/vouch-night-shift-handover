@@ -5,7 +5,8 @@ const source: Source = {
   text: '',
   kind: 'event',
   morning: '2026-05-30',
-  timestamp: '2026-05-30T00:45:00+08:00',
+  heading: null,
+  localTime: '2026-05-30 00:45',
   room: '309',
   guest: 'Ana Osei',
   status: 'pending',
@@ -22,7 +23,7 @@ describe('describeSource', () => {
     const note = {
       ...source,
       kind: 'prose' as const,
-      timestamp: null,
+      localTime: null,
       room: null,
       guest: null,
       status: null,

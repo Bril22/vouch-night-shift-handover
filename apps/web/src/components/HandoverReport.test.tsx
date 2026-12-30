@@ -3,17 +3,16 @@ import { sampleHandover } from '../../test/handover';
 import { HandoverReport } from './HandoverReport';
 
 describe('HandoverReport', () => {
-  it('puts what needs action first and collapses the rest', () => {
+  it('puts what needs action before everything else', () => {
     render(<HandoverReport handover={sampleHandover} />);
-    expect(screen.getByText('5 to act on, 10 pending, 5 for information')).toBeInTheDocument();
-    const titles = screen.getAllByText(/^(Act now|Pending|FYI) \(/).map((node) => node.textContent);
-    expect(titles).toEqual(['Act now (5)', 'Pending (10)', 'FYI (5)']);
-    expect(screen.getByText('FYI (5)').closest('details')).not.toHaveAttribute('open');
+    const titles = screen.getAllByRole('heading', { level: 2 }).map((node) => node.textContent);
+    expect(titles).toEqual(['Act now', 'Pending and FYI']);
   });
 
-  it('lists what was left out and why', () => {
+  it('lists what was left out, why, and its text', () => {
     render(<HandoverReport handover={sampleHandover} />);
     expect(screen.getByText(/evt_0001: routine, closed on an earlier night/)).toBeInTheDocument();
+    expect(screen.getByText(/Late check-in, smooth. Keycard issued/)).toBeInTheDocument();
   });
 
   it('never presents an empty handover as all clear', () => {
@@ -21,5 +20,6 @@ describe('HandoverReport', () => {
     render(<HandoverReport handover={{ ...sampleHandover, items: [], omitted: [], warnings }} />);
     expect(screen.getByText(warnings[0])).toBeInTheDocument();
     expect(screen.getByText(/not an all clear/)).toBeInTheDocument();
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument();
   });
 });

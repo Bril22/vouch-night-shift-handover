@@ -1,4 +1,3 @@
-import { STATE_LABELS } from '@/lib/labels';
 import type { HandoverItem, Source } from '@/lib/types';
 import { Evidence } from './Evidence';
 
@@ -7,13 +6,12 @@ interface Props {
   sources: Record<string, Source>;
 }
 
-export function HandoverCard({ item, sources }: Props) {
+export function ItemBody({ item, sources }: Props) {
   return (
-    <li className={`card card-${item.priority}`}>
-      <span className={`state state-${item.state}`}>{STATE_LABELS[item.state]}</span>
-      <p className="card-text">{item.text}</p>
+    <>
+      <p className="item-text">{item.text}</p>
       {item.action && (
-        <p className="card-action">
+        <p className="next-step">
           <strong>Next:</strong> {item.action}
         </p>
       )}
@@ -24,7 +22,7 @@ export function HandoverCard({ item, sources }: Props) {
           ))}
         </ul>
       )}
-      <Evidence refs={item.refs} sources={sources} />
-    </li>
+      <Evidence item={item} sources={sources} />
+    </>
   );
 }

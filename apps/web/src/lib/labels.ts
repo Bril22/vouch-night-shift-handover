@@ -16,19 +16,17 @@ export const PRIORITY_LABELS: Record<Priority, string> = {
 export const OMIT_LABELS: Record<OmitReason, string> = {
   after_cutoff: 'happened after 07:00 on this morning',
   duplicate: 'sent twice',
+  introduction: 'introduction of the log',
   nothing_to_report: 'nothing to report',
   closed_on_earlier_night: 'routine, closed on an earlier night',
 };
 
-export function describeSource({ kind, timestamp, morning, room, guest, status }: Source): string {
-  const time = timestamp
-    ? timestamp.slice(0, 16).replace('T', ' ')
-    : morning
-      ? `night ending ${morning}`
-      : 'no date';
+export function describeSource(source: Source): string {
+  const { kind, localTime, morning, heading, room, guest, status } = source;
   return [
     kind === 'event' ? 'System log' : 'Handwritten log',
-    time,
+    localTime ?? (morning ? `night ending ${morning}` : 'no date'),
+    heading,
     room && `room ${room}`,
     guest,
     status && `status: ${status}`,

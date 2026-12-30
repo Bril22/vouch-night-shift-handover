@@ -1,8 +1,9 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HandoverRequestError, fetchHandover } from '@/lib/api';
-import type { Handover, NightInput } from '@/lib/types';
+import type { NightInput } from '@/lib/types';
 import { sampleHandover } from '../../test/handover';
+import { createWrapper } from '../../test/render';
 import { HandoverPage } from './HandoverPage';
 
 vi.mock('@/lib/api', async (original) => ({
@@ -17,19 +18,21 @@ const input: NightInput = {
   proseText: '',
 };
 const renderPage = () =>
-  render(<HandoverPage input={input} mornings={['2026-05-30', '2026-05-29']} />);
+  render(<HandoverPage input={input} mornings={['2026-05-30', '2026-05-29']} />, {
+    wrapper: createWrapper(),
+  });
 
 describe('HandoverPage', () => {
   beforeEach(() => {
     fetchMock.mockReset();
   });
 
-  it('loads the latest morning on request', async () => {
+  it('loads the latest morning by itself, with a skeleton while it waits', async () => {
     fetchMock.mockResolvedValue(sampleHandover);
     renderPage();
-    expect(fetchMock).not.toHaveBeenCalled();
-    await userEvent.click(screen.getByRole('button', { name: 'Show handover' }));
-    expect(await screen.findByText('Act now (5)')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Reading the night logs');
+    expect(await screen.findByRole('heading', { name: 'Act now' })).toBeInTheDocument();
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(input, '2026-05-30', expect.any(AbortSignal));
   });
 
@@ -37,24 +40,26 @@ describe('HandoverPage', () => {
     fetchMock.mockRejectedValueOnce(new HandoverRequestError('Try again later.', 'r1'));
     fetchMock.mockResolvedValueOnce(sampleHandover);
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Show handover' }));
-    expect(await screen.findByRole('alert')).toHaveTextContent('Try again later.');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Try again later.Request r1');
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByText('Act now (5)')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Act now' })).toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('cancels the earlier request when another morning is chosen', async () => {
-    const answers: ((handover: Handover) => void)[] = [];
-    fetchMock.mockImplementation(() => new Promise((resolve) => answers.push(resolve)));
+  it('hides the details of an unexpected error', async () => {
+    fetchMock.mockRejectedValue(new Error('internal detail'));
     renderPage();
-    await userEvent.click(screen.getByRole('button', { name: 'Show handover' }));
-    expect(screen.getByRole('status')).toHaveTextContent('Reading the night logs');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Something went wrong');
+    expect(screen.queryByText(/internal detail/)).not.toBeInTheDocument();
+  });
 
-    await userEvent.selectOptions(screen.getByLabelText('Handover for'), '2026-05-29');
-    expect(fetchMock.mock.calls[0][2]?.aborted).toBe(true);
-    answers[1]({ ...sampleHandover, morningDate: '2026-05-29' });
-    answers[0](sampleHandover);
-    expect(await screen.findByRole('heading', { level: 2 })).toHaveTextContent('29 May 2026');
+  it('never shows one morning under the name of another', async () => {
+    fetchMock.mockResolvedValueOnce(sampleHandover);
+    fetchMock.mockReturnValueOnce(new Promise(() => {}));
+    renderPage();
+    await screen.findByRole('heading', { name: 'Act now' });
+    await userEvent.selectOptions(screen.getByLabelText('Morning'), '2026-05-29');
+    expect(screen.getByRole('status')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Act now' })).not.toBeInTheDocument();
   });
 });
